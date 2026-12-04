@@ -60,7 +60,7 @@ class ScriptedLLM:
         return m.group(1) if m else None
 
     def create(self, *, model, system, messages, tools, max_tokens, effort) -> LLMResponse:
-        call = {"model": model, "system": system, "messages": messages, "tools": tools,
+        call = {"model": model, "system": system, "messages": list(messages), "tools": tools,
                 "max_tokens": max_tokens, "effort": effort, "role": self._role(system)}
         self.calls.append(call)
         queue = self.by_role.get(call["role"]) if call["role"] in self.by_role else self.script

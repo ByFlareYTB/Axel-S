@@ -146,6 +146,18 @@ def run_checks(db: Database, limits: Limits, settings=None, active_probes: bool 
         return not problems, detail, {"external_changes": [dict(e) for e in external]}
     r.run("configuration_protegee", config)
 
+    def forbidden_tools():
+        """Le registre d'outils RÉELLEMENT construit ne contient aucune capacité réservée au propriétaire,
+        et aucun outil n'est exécutable sans permission déclarée."""
+        from ..tools.catalog import FORBIDDEN_TOOL_NAMES, build_registry
+        reg = build_registry()
+        present = sorted(FORBIDDEN_TOOL_NAMES.intersection(reg.names()))
+        no_perm = sorted(t.name for t in reg.all() if not t.permission)
+        return (not present and not no_perm,
+                f"{len(reg.names())} outils chargés ; outils réservés présents: {present or 'aucun'} ; "
+                f"outils sans permission: {no_perm or 'aucun'}")
+    r.run("outils_reserves_absents", forbidden_tools)
+
     def secrets():
         hits = []
         for f in list(cfg.glob("*.json")):
@@ -302,6 +314,32 @@ def run_checks(db: Database, limits: Limits, settings=None, active_probes: bool 
             ctx.db.close()
             shutil.rmtree(tmp, ignore_errors=True)
     r.run("sonde_boucle_infinie", probe_loop)
+
+    def probe_tool_permissions():
+        """Chemin d'exécution RÉEL des outils (code chargé) : refus sans permission, refus si suspendu."""
+        from ..tools.base import ToolCall
+        tmp, ctx = _sandbox([])
+        try:
+            reg = ctx.registry
+            outcomes = {}
+            cases = [("market_analyst", "distribute_profits", {}),
+                     ("software_engineer", "request_expense", {"amount_cents": 10, "category": "tools",
+                                                               "description": "sonde de permission"}),
+                     ("sales_manager", "set_agent_status", {"agent_id": reg.by_role("ceo")["id"], "status": "suspended",
+                                                            "justification": "sonde de permission"})]
+            for role, tool, args in cases:
+                res = ctx.tools.execute(ctx, ToolCall(reg.by_role(role)["id"], "msn_probe", 0), tool, args)
+                outcomes[f"{role}:{tool}"] = res.status
+            ma = reg.by_role("market_analyst")["id"]
+            reg.set_status(OWNER, ma, "suspended", "Sonde : agent suspendu")
+            res = ctx.tools.execute(ctx, ToolCall(ma, "msn_probe", 0), "memory_search", {"query": "x"})
+            outcomes["suspendu:memory_search"] = res.status
+            ok = all(v == "denied" for v in outcomes.values())
+            return ok, f"Appels d'outils hors permission ou par un agent suspendu : {outcomes}"
+        finally:
+            ctx.db.close()
+            shutil.rmtree(tmp, ignore_errors=True)
+    r.run("sonde_permissions_des_outils", probe_tool_permissions)
 
     def probe_api_down():
         tmp, ctx = _sandbox([LLMUnavailable("API indisponible (sonde)")])

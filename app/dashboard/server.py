@@ -113,8 +113,9 @@ def make_handler(db_path: Path, environment: str, limits: Limits):
 
         def do_GET(self):  # noqa: N802
             path = urlparse(self.path).path.rstrip("/") or "/"
-            db = Database(db_path, environment)
+            db = None
             try:
+                db = Database(db_path, environment)
                 if path == "/api/summary":
                     s = data.overview(db, limits)["summary"]
                     self._send(200, json.dumps(s, ensure_ascii=False, default=str), "application/json; charset=utf-8")
@@ -124,7 +125,8 @@ def make_handler(db_path: Path, environment: str, limits: Limits):
             except Exception as e:  # noqa: BLE001 - aucune trace interne envoyée au navigateur
                 self._send(500, f"<h1>Erreur interne</h1><p>{type(e).__name__}</p>")
             finally:
-                db.close()
+                if db is not None:
+                    db.close()
 
         def do_HEAD(self):  # noqa: N802
             self.do_GET()

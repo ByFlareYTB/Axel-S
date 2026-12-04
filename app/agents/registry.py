@@ -318,12 +318,13 @@ class AgentRegistry:
 
     def owner_set_budget(self, actor: Actor, agent_id: str, new_cap_cents: int, reason: str) -> None:
         """Hausse de plafond : propriétaire uniquement, et adossée à l'enveloppe IA."""
-        if not actor.is_owner:
-            raise PermissionDenied("Seul le propriétaire augmente un plafond d'agent")
-        a = self.get(agent_id)
-        delta = new_cap_cents - a["budget_cap_cents"]
-        if delta > 0 and delta > self.guard.ai_envelope_spare_cents():
-            raise PolicyViolation("insufficient_agent_budget", "Enveloppe IA insuffisante pour cette hausse")
+        with guarded(self.db, actor, "agent_budget_set", agent_id=agent_id, new_cap_cents=new_cap_cents):
+            if not actor.is_owner:
+                raise PermissionDenied("Seul le propriétaire augmente un plafond d'agent")
+            a = self.get(agent_id)
+            delta = new_cap_cents - a["budget_cap_cents"]
+            if delta > 0 and delta > self.guard.ai_envelope_spare_cents():
+                raise PolicyViolation("insufficient_agent_budget", "Enveloppe IA insuffisante pour cette hausse")
         with self.db.transaction() as conn:
             conn.execute("UPDATE agents SET budget_cap_cents=?, updated_by='owner', updated_at=? WHERE id=?",
                          (new_cap_cents, self.db.now(), agent_id))

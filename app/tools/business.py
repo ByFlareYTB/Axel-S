@@ -248,7 +248,8 @@ def t_sales_report(ctx, call, args):
 # --------------------------------------------------------- espace logiciel
 def _ws_path(ctx, project_id: str, rel: str):
     _project(ctx, project_id)
-    return safe_path(ctx.workspace, f"{project_id}/{rel}")
+    # le chemin demandé est validé TEL QUEL (un chemin absolu est refusé, jamais ré-enraciné)
+    return safe_path(ctx.workspace / project_id, rel)
 
 
 def t_workspace_write_file(ctx, call, args):
@@ -284,8 +285,11 @@ def t_create_static_site(ctx, call, args):
         f"<section><h2>{html.escape(s['heading'])}</h2><p>{html.escape(s['body']).replace(chr(10), '<br>')}</p></section>"
         for s in args["sections"])
     cta = ""
+    cta_url = args.get("cta_url", "#").strip()
+    if not re.match(r"^(https?://|mailto:|#|/(?!/))", cta_url, re.I):
+        raise PolicyViolation("unsafe_url", "Lien d'appel à l'action refusé (http(s), mailto, # ou chemin relatif uniquement)")
     if args.get("cta_text"):
-        cta = f'<p class="cta"><a href="{html.escape(args.get("cta_url", "#"))}">{html.escape(args["cta_text"])}</a></p>'
+        cta = f'<p class="cta"><a href="{html.escape(cta_url)}">{html.escape(args["cta_text"])}</a></p>'
     page = (f"<!DOCTYPE html><html lang=\"fr\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" "
             f"content=\"width=device-width, initial-scale=1\"><title>{title}</title><style>body{{font-family:system-ui,"
             f"sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.55}}.cta a{{background:#1d4ed8;"
@@ -300,14 +304,23 @@ def t_create_static_site(ctx, call, args):
 def t_draft_marketing_content(ctx, call, args):
     if injection.scan(args["content"]):
         audit_log.log_event(ctx.db, f"agent:{call.agent_id}", "marketing_suspicious_content", severity="warning")
-    if re.search(r"(témoignage|testimonial|avis client)", args["content"], re.I) and not args.get("testimonials_verified"):
+    mentions_testimonial = bool(re.search(r"(témoignage|temoignage|testimonial|avis client|review)", args["content"], re.I))
+    if mentions_testimonial and not args.get("testimonials_verified"):
         raise PolicyViolation("fake_testimonial_risk",
                               "Témoignages/avis interdits sauf s'ils sont réels et vérifiés (testimonials_verified)")
     cid = new_id("mkt")
+    warning = ""
+    if mentions_testimonial:
+        # la vérification est DÉCLARÉE par l'agent : elle est signalée au propriétaire, qui doit la contrôler
+        audit_log.log_event(ctx.db, f"agent:{call.agent_id}", "testimonial_claimed_verified", severity="alert",
+                            subject_type="marketing_content", subject_id=cid,
+                            details={"project_id": args["project_id"], "mission_id": call.mission_id})
+        warning = ("\nATTENTION : ce brouillon cite des témoignages/avis déclarés vérifiés par un agent. "
+                   "Le propriétaire doit en contrôler l'authenticité avant toute publication.\n")
     res = t_workspace_write_file(ctx, call, {
         "project_id": args["project_id"], "path": f"marketing/{cid}.md",
         "content": f"# {args['title']}\n\nCanal: {args['channel']}\nObjectif: {args['objective']}\n\n{args['content']}\n\n"
-                   "---\nBROUILLON — publication soumise à autorisation humaine.\n"})
+                   f"---\nBROUILLON — publication soumise à autorisation humaine.\n{warning}"})
     return {"content_id": cid, **res, "status": "draft"}
 
 

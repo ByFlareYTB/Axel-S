@@ -94,6 +94,10 @@ class ToolRegistry:
             tool = self.get(name)
             if tool is None:
                 raise PermissionDenied(f"Outil inconnu ou non autorisé: {name}")
+            agent = ctx.db.one("SELECT status FROM agents WHERE id=?", (call.agent_id,))
+            if agent is None or agent["status"] != "active":
+                raise PermissionDenied(f"Agent {'inconnu' if agent is None else agent['status']} : "
+                                       "aucun outil exécutable")
             if tool.permission and not ctx.registry.has_permission(call.agent_id, tool.permission):
                 raise PermissionDenied(f"Permission '{tool.permission}' requise pour {name}")
             if not isinstance(args, dict):
