@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+{% set s = d.summary %}
+{% if d.kill_switch %}<div class="alert"><b>ARRÊT D'URGENCE ACTIF</b> — aucune opération autonome n'est exécutée. Levée : <code>python -m app resume</code> (propriétaire).</div>{% endif %}
+{% if not s.equation_ok %}<div class="alert">Incohérence comptable détectée : lancez <code>python -m app.audit.finance</code>.</div>{% endif %}
+<h2>A. Vue globale</h2>
+<div class="grid">
+  <div class="kpi"><div class="l">Capital initial</div><div class="v">{{ s.initial_capital_cents|usd }}</div></div>
+  <div class="kpi"><div class="l">Trésorerie totale</div><div class="v">{{ s.total_cash_cents|usd }}</div></div>
+  <div class="kpi"><div class="l">Trésorerie disponible<br><small>hors réserves et engagements</small></div><div class="v">{{ s.available_cash_cents|usd }}</div></div>
+  <div class="kpi"><div class="l">Bénéfice net (encaissé)</div><div class="v {{ 'ok' if s.net_income_cents > 0 else ('ko' if s.net_income_cents < 0 else '') }}">{{ s.net_income_cents|usd }}</div></div>
+  <div class="kpi"><div class="l">Revenus encaissés</div><div class="v">{{ s.revenue_cents|usd }}</div></div>
+  <div class="kpi"><div class="l">Dépenses</div><div class="v">{{ s.expenses_cents|usd }}</div></div>
+  <div class="kpi"><div class="l">Projets</div><div class="v">{{ d.projects_total }}</div><small>{% for k, v in d.projects_by_status.items() %}{{ k }}: {{ v }} {% endfor %}</small></div>
+  <div class="kpi"><div class="l">Agents</div><div class="v">{{ d.agents_total }}</div><small>{% for k, v in d.agents_by_status.items() %}{{ k }}: {{ v }} {% endfor %}</small></div>
+</div>
+<h3>Garde-fous</h3>
+<div class="grid">
+  <div class="kpi"><div class="l">Réserve protégée</div><div class="v">{{ s.reserve_protected_cents|usd }}</div></div>
+  <div class="kpi"><div class="l">Réserve sur bénéfices</div><div class="v">{{ s.reserve_profit_cents|usd }}</div></div>
+  <div class="kpi"><div class="l">Dépensé aujourd'hui / plafond</div><div class="v">{{ (s.daily_spent_cents + s.daily_holds_cents)|usd }}</div><small>plafond {{ s.daily_limit_cents|usd }}</small></div>
+  <div class="kpi"><div class="l">Engagements en cours</div><div class="v">{{ s.holds_cents|usd }}</div></div>
+  <div class="kpi"><div class="l">Coûts API (grand livre)</div><div class="v">{{ s.api_costs_cents|usd }}</div><small>{{ d.api_total.n }} appels{% if d.api_total.sim %}, dont {{ d.api_total.sim }} simulés{% endif %}</small></div>
+  <div class="kpi"><div class="l">Factures impayées</div><div class="v">{{ s.unpaid_invoices_cents|usd }}</div></div>
+  <div class="kpi"><div class="l">Équation comptable</div><div class="v {{ 'ok' if s.equation_ok else 'ko' }}">{{ 'cohérente' if s.equation_ok else 'INCOHÉRENTE' }}</div></div>
+</div>
+<h3>Enveloppes</h3>
+<table><tr><th>Enveloppe</th><th class="n">Solde</th></tr>
+{% for k, v in s.envelopes.items() %}<tr><td>{{ k }}</td><td class="n">{{ v|usd }}</td></tr>{% endfor %}
+{% for k, v in s.funds.items() %}<tr><td>fonds {{ k }}</td><td class="n">{{ v|usd }}</td></tr>{% endfor %}
+</table>
+<h3>Autorisations humaines en attente ({{ d.pending_approvals|length }})</h3>
+{% if d.pending_approvals %}<table><tr><th>Id</th><th>Type</th><th>Demandeur</th><th class="n">Montant</th><th>Motif</th><th>Date</th></tr>
+{% for a in d.pending_approvals %}<tr><td>{{ a.id }}</td><td>{{ a.kind }}</td><td>{{ a.requested_by }}</td><td class="n">{{ a.amount_cents|usd if a.amount_cents is not none else '—' }}</td><td>{{ a.reason|short(200) }}</td><td>{{ a.created_at|dt }}</td></tr>{% endfor %}
+</table><p class="muted">Décision : <code>python -m app owner approve|reject &lt;id&gt;</code></p>{% else %}<p class="muted">Aucune.</p>{% endif %}
+{% if d.last_run %}<h3>Dernier cycle</h3><p><span class="badge b-{{ d.last_run.status }}">{{ d.last_run.status }}</span> {{ d.last_run.started_at|dt }} — {{ d.last_run.objective|short(200) }}<br><small>{{ d.last_run.summary|short(400) }}</small></p>{% endif %}
+{% endblock %}

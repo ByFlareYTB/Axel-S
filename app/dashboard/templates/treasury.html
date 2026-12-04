@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+{% set s = d.summary %}
+<h2>D. Trésorerie</h2>
+<div class="grid">
+  <div class="kpi"><div class="l">Trésorerie totale</div><div class="v">{{ s.total_cash_cents|usd }}</div></div>
+  <div class="kpi"><div class="l">Réserves</div><div class="v">{{ s.reserves_cents|usd }}</div></div>
+  <div class="kpi"><div class="l">Revenus</div><div class="v">{{ s.revenue_cents|usd }}</div></div>
+  <div class="kpi"><div class="l">Dépenses</div><div class="v">{{ s.expenses_cents|usd }}</div></div>
+  <div class="kpi"><div class="l">Investissements</div><div class="v">{{ s.investments_cents|usd }}</div></div>
+  <div class="kpi"><div class="l">Chaîne d'empreintes</div><div class="v {{ 'ok' if d.chain_ok else 'ko' }}">{{ 'intacte' if d.chain_ok else 'ROMPUE' }}</div></div>
+</div>
+<h3>Soldes des comptes</h3>
+<table><tr><th>Compte</th><th>Libellé</th><th>Type</th><th class="n">Solde</th><th class="n">Engagé</th></tr>
+{% for a in d.accounts %}<tr><td><code>{{ a.code }}</code>{% if a.protected %} <span class="badge b-suspended">protégé</span>{% endif %}</td><td>{{ a.name }}</td><td>{{ a.type }}</td><td class="n">{{ a.balance|usd }}</td><td class="n">{{ a.held|usd if a.held else '' }}</td></tr>{% endfor %}
+</table>
+<h3>Dépenses par catégorie</h3>
+<table><tr><th>Catégorie</th><th class="n">Total</th></tr>{% for x in d.expenses_by_category %}<tr><td>{{ x.code }}</td><td class="n">{{ x.total|usd }}</td></tr>{% endfor %}</table>
+<h3>Revenus par entreprise</h3>
+{% if d.revenue_by_project %}<table><tr><th>Entreprise</th><th class="n">Encaissé</th></tr>{% for x in d.revenue_by_project %}<tr><td>{{ x.name or x.project_id }}</td><td class="n">{{ x.total|usd }}</td></tr>{% endfor %}</table>{% else %}<p class="muted">Aucun revenu encaissé.</p>{% endif %}
+<h3>Engagements ouverts</h3>
+{% if d.holds %}<table><tr><th>Id</th><th>Compte</th><th class="n">Montant</th><th>Objet</th><th>Statut</th><th>Note</th></tr>{% for h in d.holds %}<tr><td>{{ h.id }}</td><td>{{ h.account_code }}</td><td class="n">{{ h.amount_cents|usd }}</td><td>{{ h.purpose }}</td><td><span class="badge b-{{ h.status }}">{{ h.status }}</span></td><td>{{ h.note or '' }}</td></tr>{% endfor %}</table>{% else %}<p class="muted">Aucun.</p>{% endif %}
+<h3>Factures</h3>
+{% if d.invoices %}<table><tr><th>Id</th><th>Projet</th><th>Description</th><th class="n">Montant</th><th>Statut</th></tr>{% for i in d.invoices %}<tr><td>{{ i.id }}</td><td>{{ i.project_id }}</td><td>{{ i.description|short(120) }}</td><td class="n">{{ i.amount_cents|usd }}</td><td><span class="badge">{{ i.status }}</span></td></tr>{% endfor %}</table>{% else %}<p class="muted">Aucune.</p>{% endif %}
+<h3>Journal des transactions (200 dernières, partie double)</h3>
+<table><tr><th class="n">N°</th><th>Date</th><th>Nature</th><th>Catégorie</th><th>Description</th><th class="n">Montant</th><th>Projet</th><th>Origine</th><th>Statut</th><th>Réf. externe</th><th>Lignes</th></tr>
+{% for e in d.journal %}<tr><td class="n">{{ e.seq }}</td><td>{{ e.created_at|dt }}</td><td>{{ e.kind }}</td><td>{{ e.category }}</td><td>{{ e.description|short(140) }}</td><td class="n">{{ e.amount_cents|usd }}</td><td><small>{{ e.project_id or '' }}</small></td><td><small>{{ e.origin }}</small></td><td>{{ e.status }}</td><td><small>{{ e.external_ref or '' }}</small></td>
+<td><small>{% for l in e.lines %}{{ l.account }} {{ '+' if l.amount_cents > 0 else '' }}{{ l.amount_cents }}<br>{% endfor %}</small></td></tr>{% endfor %}
+</table>
+{% endblock %}

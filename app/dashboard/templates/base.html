@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} — Holding IA ({{ environment }})</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--muted:#5b6675;--line:#e2e6eb;--ok:#127a3e;--ko:#b42318;--warn:#a15c07;--accent:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#111827;color:#fff;padding:.8rem 1.4rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
+header h1{font-size:1.05rem;margin:0 1rem 0 0}header nav a{color:#cbd5e1;text-decoration:none;margin-right:1rem}
+header nav a.on{color:#fff;font-weight:600;border-bottom:2px solid #60a5fa}
+.env{padding:.2rem .6rem;border-radius:4px;font-weight:600;font-size:.8rem;text-transform:uppercase}
+.env-live{background:#b42318}.env-simulation{background:#a15c07}.env-test{background:#475569}
+main{padding:1.2rem 1.4rem;max-width:1400px;margin:auto}
+h2{font-size:1.15rem;margin:1.6rem 0 .6rem}h3{font-size:1rem;margin:1.2rem 0 .4rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.8rem}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem}
+.kpi .l{color:var(--muted);font-size:.8rem}.kpi .v{font-size:1.35rem;font-weight:600;margin-top:.2rem;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:1rem}
+th,td{padding:.4rem .6rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f1f3f6;font-weight:600;font-size:.8rem;color:var(--muted)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ok{color:var(--ok);font-weight:600}.ko{color:var(--ko);font-weight:600}.warn{color:var(--warn);font-weight:600}
+.badge{display:inline-block;padding:0 .45rem;border-radius:10px;font-size:.75rem;background:#e5e7eb}
+.b-active,.b-completed,.b-PASS,.b-executed,.b-evaluated,.b-approved,.b-consumed{background:#dcfce7;color:#14532d}
+.b-suspended,.b-pending,.b-proposed,.b-WARN,.b-partial,.b-unreconciled{background:#fef3c7;color:#78350f}
+.b-terminated,.b-closed,.b-failed,.b-FAIL,.b-refused,.b-rejected,.b-interrupted,.b-critical,.b-alert{background:#fee2e2;color:#7f1d1d}
+.note{background:#eef2ff;border:1px solid #c7d2fe;padding:.6rem .9rem;border-radius:6px;margin:.6rem 0}
+.alert{background:#fee2e2;border:1px solid #fecaca;padding:.6rem .9rem;border-radius:6px;margin:.6rem 0}
+small,.muted{color:var(--muted)}pre{white-space:pre-wrap;margin:0;font-size:.75rem;max-height:14rem;overflow:auto}
+details summary{cursor:pointer;color:var(--accent)}
+footer{color:var(--muted);font-size:.8rem;padding:1rem 1.4rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>Holding numérique IA</h1>
+  <span class="env env-{{ environment }}">{{ environment }}</span>
+  <nav>{% for path, p in pages.items() %}<a href="{{ path }}" class="{{ 'on' if path == current else '' }}">{{ p[2] }}</a>{% endfor %}</nav>
+</header>
+<main>
+{% if environment != 'live' %}<div class="note">Environnement <b>{{ environment }}</b> : les paiements externes et, le cas échéant, les appels IA sont <b>simulés</b>. Aucune de ces données n'est mélangée avec la base réelle.</div>{% endif %}
+{% if not_found %}<h2>Page introuvable</h2>{% else %}{% block content %}{% endblock %}{% endif %}
+</main>
+<footer>Lecture seule — toute décision passe par la ligne de commande du propriétaire (<code>python -m app owner …</code>). Montants en USD, comptabilisés en centimes entiers.</footer>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>F. Audit</h2>
+<div class="grid">
+  <div class="kpi"><div class="l">Journal d'audit</div><div class="v {{ 'ok' if d.chain_ok else 'ko' }}">{{ 'intègre' if d.chain_ok else 'ALTÉRÉ' }}</div><small>{{ d.events_total }} événements chaînés</small></div>
+  <div class="kpi"><div class="l">Audit complet</div><div class="v">{% if d.full_report %}<span class="badge b-{{ d.full_report.status }}">{{ d.full_report.status }}</span>{% else %}—{% endif %}</div><small>python -m app.audit.full</small></div>
+  <div class="kpi"><div class="l">Tests</div><div class="v">{% if d.tests %}<span class="badge b-{{ 'PASS' if d.tests.failed == 0 and d.tests.errors == 0 else 'FAIL' }}">{{ d.tests.passed }} ✓ / {{ d.tests.failed }} ✗ / {{ d.tests.skipped }} ignorés</span>{% else %}—{% endif %}</div><small>{{ d.tests.finished_at|dt if d.tests else 'python scripts/run_tests.py' }}</small></div>
+  <div class="kpi"><div class="l">Opérations refusées</div><div class="v">{{ d.refused|length }}</div></div>
+  <div class="kpi"><div class="l">Alertes</div><div class="v">{{ d.alerts|length }}</div></div>
+</div>
+{% if not d.chain_ok %}<div class="alert">Chaîne d'empreintes rompue : {{ d.chain_problems|join(' ; ') }}</div>{% endif %}
+<h3>Rapports d'audit (dernière exécution)</h3>
+<table><tr><th>Audit</th><th>Statut</th><th>Contrôles</th></tr>
+{% for name, rep in d.reports.items() %}<tr><td>{{ name }}</td><td>{% if rep %}<span class="badge b-{{ rep.status }}">{{ rep.status }}</span>{% else %}<span class="muted">non exécuté</span>{% endif %}</td>
+<td>{% if rep %}<details><summary>{{ rep.counts }}</summary>{% for c in rep.checks %}<div><span class="badge b-{{ c.status }}">{{ c.status }}</span> {{ c.name }} — <small>{{ c.detail|short(220) }}</small></div>{% endfor %}</details>{% endif %}</td></tr>{% endfor %}
+</table>
+{% if d.tests %}<h3>Tests</h3><p>{{ d.tests.total }} tests : {{ d.tests.passed }} réussis, {{ d.tests.failed }} échoués, {{ d.tests.errors }} erreurs, {{ d.tests.skipped }} ignorés — {{ d.tests.finished_at|dt }}</p>
+{% if d.tests.failures %}<table><tr><th>Test en échec</th><th>Message</th></tr>{% for f in d.tests.failures %}<tr><td>{{ f.nodeid }}</td><td><small>{{ f.message|short(300) }}</small></td></tr>{% endfor %}</table>{% endif %}{% endif %}
+<h3>Historique des décisions</h3>
+{% if d.decisions %}<table><tr><th>Date</th><th>Acteur</th><th>Type</th><th>Résumé</th><th>Justification</th></tr>{% for x in d.decisions %}<tr><td>{{ x.created_at|dt }}</td><td>{{ x.actor }}</td><td>{{ x.decision_type }}</td><td>{{ x.summary|short(160) }}</td><td>{{ x.justification|short(260) }}</td></tr>{% endfor %}</table>{% else %}<p class="muted">Aucune.</p>{% endif %}
+<h3>Opérations refusées</h3>
+{% if d.refused %}<table><tr><th>Date</th><th>Acteur</th><th>Sévérité</th><th>Détails</th></tr>{% for e in d.refused %}<tr><td>{{ e.created_at|dt }}</td><td>{{ e.actor }}</td><td><span class="badge b-{{ e.severity }}">{{ e.severity }}</span></td><td><small>{{ e.details|short(320) }}</small></td></tr>{% endfor %}</table>{% else %}<p class="muted">Aucune.</p>{% endif %}
+<h3>Erreurs</h3>
+{% if d.errors or d.failed_missions %}<table><tr><th>Date</th><th>Source</th><th>Erreur</th></tr>
+{% for e in d.errors %}<tr><td>{{ e.created_at|dt }}</td><td>{{ e.event_type }} {{ e.subject_id or '' }}</td><td><small>{{ e.details|short(300) }}</small></td></tr>{% endfor %}
+{% for m in d.failed_missions %}<tr><td>{{ m.created_at|dt }}</td><td>mission {{ m.agent_name }} — {{ m.title|short(60) }}</td><td><small>{{ m.error|short(300) }}</small></td></tr>{% endfor %}</table>{% else %}<p class="muted">Aucune.</p>{% endif %}
+<h3>Alertes</h3>
+{% if d.alerts %}<table><tr><th>Date</th><th>Événement</th><th>Acteur</th><th>Sévérité</th><th>Détails</th></tr>{% for e in d.alerts %}<tr><td>{{ e.created_at|dt }}</td><td>{{ e.event_type }}</td><td>{{ e.actor }}</td><td><span class="badge b-{{ e.severity }}">{{ e.severity }}</span></td><td><small>{{ e.details|short(260) }}</small></td></tr>{% endfor %}</table>{% else %}<p class="muted">Aucune.</p>{% endif %}
+<h3>Modifications de configuration</h3>
+<table><tr><th>Date</th><th>Fichier</th><th>Empreinte</th><th>Auteur</th></tr>{% for c in d.config_changes %}<tr><td>{{ c.detected_at|dt }}</td><td>{{ c.file }}</td><td><code>{{ c.sha256[:16] }}…</code></td><td>{{ c.changed_by }}</td></tr>{% endfor %}</table>
+<h3>Autorisations humaines</h3>
+{% if d.approvals %}<table><tr><th>Date</th><th>Type</th><th>Demandeur</th><th class="n">Montant</th><th>Statut</th><th>Décidé par</th><th>Note</th></tr>{% for a in d.approvals %}<tr><td>{{ a.created_at|dt }}</td><td>{{ a.kind }}</td><td>{{ a.requested_by }}</td><td class="n">{{ a.amount_cents|usd if a.amount_cents is not none else '—' }}</td><td><span class="badge b-{{ a.status }}">{{ a.status }}</span></td><td>{{ a.decided_by or '' }}</td><td><small>{{ a.decision_note or '' }}</small></td></tr>{% endfor %}</table>{% else %}<p class="muted">Aucune.</p>{% endif %}
+{% endblock %}

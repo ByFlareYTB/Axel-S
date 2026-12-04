@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+{% set dist = d.distributable %}
+<h2>E. Réinvestissements</h2>
+<div class="grid">
+  <div class="kpi"><div class="l">Bénéfice net cumulé</div><div class="v">{{ dist.net_income_cents|usd }}</div></div>
+  <div class="kpi"><div class="l">Déjà réparti</div><div class="v">{{ dist.previously_distributed_cents|usd }}</div></div>
+  <div class="kpi"><div class="l">Distribuable maintenant</div><div class="v">{{ dist.distributable_cents|usd }}</div></div>
+  {% for k, v in d.funds.items() %}<div class="kpi"><div class="l">Fonds {{ k }}</div><div class="v">{{ v|usd }}</div></div>{% endfor %}
+</div>
+<h3>Politique de réinvestissement</h3>
+<table><tr><th class="n">Version</th><th class="n">Développement</th><th class="n">Nouvelles entreprises</th><th class="n">Agents</th><th class="n">Réserve</th><th>Adoptée par</th><th>Date</th></tr>
+{% for p in d.policies %}<tr><td class="n">v{{ p.version }}</td><td class="n">{{ p.growth_bp|bp }}</td><td class="n">{{ p.new_ventures_bp|bp }}</td><td class="n">{{ p.agents_bp|bp }}</td><td class="n">{{ p.reserve_bp|bp }}</td><td>{{ p.approved_by }}</td><td>{{ p.created_at|dt }}</td></tr>{% endfor %}</table>
+{% if d.policy_requests %}<p class="muted">Demandes de changement : {% for a in d.policy_requests %}{{ a.id }} ({{ a.status }}) {% endfor %}</p>{% endif %}
+<h3>Propositions et investissements</h3>
+{% if d.investments %}<table><tr><th>Date</th><th>Type</th><th>Statut</th><th class="n">Montant</th><th>Source → destination</th><th>Justification / objectif</th><th>Scénarios (pess. / réal. / opt.)</th><th class="n">Retour estimé</th><th>Décision</th><th>Résultat mesuré</th><th class="n">ROI</th></tr>
+{% for i in d.investments %}<tr><td>{{ i.created_at|dt }}</td><td>{{ i.kind }}</td><td><span class="badge b-{{ i.status }}">{{ i.status }}</span></td><td class="n">{{ i.amount_cents|usd }}</td>
+<td><small>{{ i.source_fund }}<br>→ {{ i.target_project_id or i.target_agent_id or (i.details_obj.name if i.details_obj.name else '—') }}</small></td>
+<td>{{ i.justification|short(200) }}<br><small>Objectif : {{ i.economic_objective|short(160) }}</small></td>
+<td class="n"><small>{{ i.scenario_pessimistic_cents|usd }}<br>{{ i.scenario_realistic_cents|usd }}<br>{{ i.scenario_optimistic_cents|usd }}</small></td><td class="n">{{ i.payback_months }} mois</td>
+<td><small>{{ i.decided_by or '—' }}<br>{{ i.decision_note|short(160) if i.decision_note else '' }}</small></td>
+<td><small>{% if i.measured %}{% for k, v in i.measured.items() %}{{ k }}: {{ v }}<br>{% endfor %}{% else %}—{% endif %}</small></td><td class="n">{{ i.roi_bp|bp }}</td></tr>{% endfor %}
+</table>{% else %}<p class="muted">Aucune proposition.</p>{% endif %}
+<h3>Répartitions des bénéfices</h3>
+{% if d.distributions %}<table><tr><th>Date</th><th>Acteur</th><th class="n">Politique</th><th class="n">Bénéfice net</th><th class="n">Distribuable</th><th class="n">Réparti</th><th class="n">Dév.</th><th class="n">Nouv.</th><th class="n">Agents</th><th class="n">Réserve</th></tr>
+{% for x in d.distributions %}<tr><td>{{ x.created_at|dt }}</td><td>{{ x.actor }}</td><td class="n">v{{ x.policy_version }}</td><td class="n">{{ x.net_income_cents|usd }}</td><td class="n">{{ x.distributable_cents|usd }}</td><td class="n">{{ x.distributed_cents|usd }}</td><td class="n">{{ x.growth_cents|usd }}</td><td class="n">{{ x.new_ventures_cents|usd }}</td><td class="n">{{ x.agents_cents|usd }}</td><td class="n">{{ x.reserve_cents|usd }}</td></tr>{% endfor %}</table>{% else %}<p class="muted">Aucune répartition : aucun bénéfice réalisé et encaissé n'a encore été réparti.</p>{% endif %}
+<h3>Décisions d'investissement</h3>
+{% if d.decisions %}<table><tr><th>Date</th><th>Acteur</th><th>Décision</th><th>Résumé</th><th>Justification</th></tr>{% for x in d.decisions %}<tr><td>{{ x.created_at|dt }}</td><td>{{ x.actor }}</td><td>{{ x.decision_type }}</td><td>{{ x.summary }}</td><td>{{ x.justification|short(260) }}</td></tr>{% endfor %}</table>{% else %}<p class="muted">Aucune.</p>{% endif %}
+{% endblock %}

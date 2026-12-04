@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>C. Système multi-agents</h2>
+<table><tr><th>Agent</th><th>Rôle</th><th>Statut</th><th>Mission</th><th class="n">Plafond IA</th><th class="n">Consommé</th><th class="n">Restant</th><th class="n">Missions</th><th class="n">Réussies</th><th class="n">Échecs</th><th class="n">Refusées</th><th class="n">Coût API</th></tr>
+{% for a in d.agents %}<tr><td><b>{{ a.name }}</b><br><small>{{ a.id }}</small></td><td>{{ a.title }}</td><td><span class="badge b-{{ a.status }}">{{ a.status }}</span></td>
+<td>{{ a.mission|short(160) }}<details><summary>permissions ({{ a.permissions|length }})</summary><small>{{ a.permissions|join(', ') }}</small></details></td>
+<td class="n">{{ a.budget_cap_cents|usd }}</td><td class="n">{{ a.spent_cents|usd }}</td><td class="n">{{ a.remaining_cents|usd }}</td><td class="n">{{ a.missions }}</td><td class="n">{{ a.completed }}</td><td class="n">{{ a.failed }}</td><td class="n">{{ a.refused }}</td><td class="n">{{ a.cost_micro_usd|micro }}</td></tr>{% endfor %}
+</table>
+<h3>Missions (100 dernières)</h3>
+{% if d.missions %}<table><tr><th>Date</th><th>Agent</th><th>Titre</th><th>Statut</th><th class="n">Prof.</th><th class="n">Appels IA</th><th class="n">Coût</th><th>Résultat</th></tr>
+{% for m in d.missions %}<tr><td>{{ m.created_at|dt }}</td><td>{{ m.agent_name }}</td><td>{{ m.title|short(80) }}<br><small>par {{ m.requested_by }}</small></td><td><span class="badge b-{{ m.status }}">{{ m.status }}</span></td><td class="n">{{ m.depth }}</td><td class="n">{{ m.api_calls }}</td><td class="n">{{ m.cost_micro_usd|micro }}</td>
+<td>{% if m.result %}{{ m.result.summary|short(240) }}{% if m.result.metrics %}<br><small>{% for x in m.result.metrics %}{{ x.name }}={{ x.value }}{{ ' ' ~ x.unit if x.unit else '' }}; {% endfor %}</small>{% endif %}{% else %}<span class="ko">{{ m.error|short(200) }}</span>{% endif %}</td></tr>{% endfor %}
+</table>{% else %}<p class="muted">Aucune mission.</p>{% endif %}
+<h3>Coûts API (appels individuels)</h3>
+{% if d.usage %}<table><tr><th>Date</th><th>Agent</th><th>Modèle</th><th class="n">Entrée</th><th class="n">Sortie</th><th class="n">Recherches</th><th class="n">Coût</th><th>Nature</th><th>Fin</th></tr>
+{% for u in d.usage %}<tr><td>{{ u.created_at|dt }}</td><td>{{ u.agent_name }}</td><td>{{ u.model }}</td><td class="n">{{ u.input_tokens }}</td><td class="n">{{ u.output_tokens }}</td><td class="n">{{ u.web_search_requests }}</td><td class="n">{{ u.cost_micro_usd|micro }}</td><td>{{ 'SIMULÉ' if u.simulated else 'réel' }}</td><td>{{ u.stop_reason }}</td></tr>{% endfor %}
+</table>{% else %}<p class="muted">Aucun appel.</p>{% endif %}
+<h3>Utilisation des outils</h3>
+{% if d.tool_calls %}<table><tr><th>Outil</th><th>Statut</th><th class="n">Nombre</th></tr>{% for t in d.tool_calls %}<tr><td>{{ t.tool_name }}</td><td><span class="badge">{{ t.status }}</span></td><td class="n">{{ t.n }}</td></tr>{% endfor %}</table>{% else %}<p class="muted">Aucun.</p>{% endif %}
+<h3>Historique des agents</h3>
+{% if d.events %}<table><tr><th>Date</th><th>Agent</th><th>Événement</th><th>Acteur</th><th>Détails</th></tr>
+{% for e in d.events %}<tr><td>{{ e.created_at|dt }}</td><td>{{ e.agent_name }}</td><td>{{ e.event }}</td><td>{{ e.actor }}</td><td><small>{{ e.details|short(200) }}</small></td></tr>{% endfor %}</table>{% endif %}
+{% endblock %}

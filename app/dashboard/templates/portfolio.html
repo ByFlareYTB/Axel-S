@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>B. Portefeuille d'entreprises</h2>
+{% if d.projects %}
+<table><tr><th>Entreprise</th><th>Activité</th><th>Stade</th><th>Statut</th><th>Responsable IA</th><th class="n">Budget alloué</th><th class="n">Trésorerie</th><th class="n">Revenus</th><th class="n">Dépenses</th><th class="n">Bénéfice</th><th class="n">Marge</th><th class="n">ROI / budget</th><th class="n">Impayés</th></tr>
+{% for p in d.projects %}<tr><td><b>{{ p.name }}</b><br><small>{{ p.id }}</small></td><td>{{ p.activity|short(120) }}</td><td>{{ p.stage }}</td><td><span class="badge b-{{ p.status }}">{{ p.status }}</span></td><td>{{ p.lead_name or '—' }}</td>
+<td class="n">{{ p.allocated_cents|usd }}</td><td class="n">{{ p.cash_cents|usd }}</td><td class="n">{{ p.revenue_cents|usd }}</td><td class="n">{{ p.expenses_cents|usd }}</td>
+<td class="n {{ 'ok' if p.net_profit_cents > 0 else ('ko' if p.net_profit_cents < 0 else '') }}">{{ p.net_profit_cents|usd }}</td><td class="n">{{ p.margin_bp|bp }}</td><td class="n">{{ p.roi_on_allocation_bp|bp }}</td><td class="n">{{ p.unpaid_invoices_cents|usd }}</td></tr>{% endfor %}
+</table>
+{% else %}<p class="muted">Aucune entreprise créée pour l'instant.</p>{% endif %}
+<h3>Décisions sur les projets</h3>
+{% if d.decisions %}<table><tr><th>Date</th><th>Acteur</th><th>Décision</th><th>Résumé</th><th>Justification</th></tr>
+{% for x in d.decisions %}<tr><td>{{ x.created_at|dt }}</td><td>{{ x.actor }}</td><td>{{ x.decision_type }}</td><td>{{ x.summary }}</td><td>{{ x.justification|short(300) }}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">Aucune.</p>{% endif %}
+<h3>Offres</h3>
+{% if d.offers %}<table><tr><th>Offre</th><th>Projet</th><th class="n">Prix</th><th>Facturation</th><th>Statut</th></tr>
+{% for o in d.offers %}<tr><td>{{ o.name }}</td><td>{{ o.project_id }}</td><td class="n">{{ o.price_cents|usd }}</td><td>{{ o.billing }}</td><td><span class="badge">{{ o.status }}</span></td></tr>{% endfor %}</table>
+{% else %}<p class="muted">Aucune.</p>{% endif %}
+<h3>Opportunités repérées</h3>
+{% if d.opportunities %}<table><tr><th>Titre</th><th>Marché</th><th class="n">Score</th><th class="n">Revenu estimé</th><th class="n">Coût estimé</th><th>Sources</th></tr>
+{% for o in d.opportunities %}<tr><td>{{ o.title }}</td><td>{{ o.market }}</td><td class="n">{{ o.score }}</td><td class="n">{{ o.estimated_revenue_cents|usd }}</td><td class="n">{{ o.estimated_cost_cents|usd }}</td><td><small>{{ o.sources|short(160) }}</small></td></tr>{% endfor %}</table>
+{% else %}<p class="muted">Aucune.</p>{% endif %}
+{% endblock %}
