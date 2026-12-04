@@ -3,15 +3,15 @@
 <h2>F. Audit</h2>
 <div class="grid">
   <div class="kpi"><div class="l">Journal d'audit</div><div class="v {{ 'ok' if d.chain_ok else 'ko' }}">{{ 'intègre' if d.chain_ok else 'ALTÉRÉ' }}</div><small>{{ d.events_total }} événements chaînés</small></div>
-  <div class="kpi"><div class="l">Audit complet</div><div class="v">{% if d.full_report %}<span class="badge b-{{ d.full_report.status }}">{{ d.full_report.status }}</span>{% else %}—{% endif %}</div><small>python -m app.audit.full</small></div>
+  <div class="kpi"><div class="l">Audit complet</div><div class="v">{% if d.full_report %}<span class="badge b-{{ d.full_report.status }}">{{ d.full_report.status }}</span>{% else %}—{% endif %}</div><small>{{ 'non exécuté sur cette base' if not d.full_report else 'python -m app.audit.full' }}</small></div>
   <div class="kpi"><div class="l">Tests</div><div class="v">{% if d.tests %}<span class="badge b-{{ 'PASS' if d.tests.failed == 0 and d.tests.errors == 0 else 'FAIL' }}">{{ d.tests.passed }} ✓ / {{ d.tests.failed }} ✗ / {{ d.tests.skipped }} ignorés</span>{% else %}—{% endif %}</div><small>{{ d.tests.finished_at|dt if d.tests else 'python scripts/run_tests.py' }}</small></div>
   <div class="kpi"><div class="l">Opérations refusées</div><div class="v">{{ d.refused|length }}</div></div>
   <div class="kpi"><div class="l">Alertes</div><div class="v">{{ d.alerts|length }}</div></div>
 </div>
 {% if not d.chain_ok %}<div class="alert">Chaîne d'empreintes rompue : {{ d.chain_problems|join(' ; ') }}</div>{% endif %}
-<h3>Rapports d'audit (dernière exécution)</h3>
+<h3>Rapports d'audit (dernière exécution sur cette base)</h3>
 <table><tr><th>Audit</th><th>Statut</th><th>Contrôles</th></tr>
-{% for name, rep in d.reports.items() %}<tr><td>{{ name }}</td><td>{% if rep %}<span class="badge b-{{ rep.status }}">{{ rep.status }}</span>{% else %}<span class="muted">non exécuté</span>{% endif %}</td>
+{% for name, rep in d.reports.items() %}<tr><td>{{ name }}</td><td>{% if rep %}<span class="badge b-{{ rep.status }}">{{ rep.status }}</span>{% else %}<span class="muted">non exécuté sur cette base</span>{% if d.reports_other_db.get(name) %}<br><small class="muted">dernier rapport : autre base ({{ d.reports_other_db.get(name) }})</small>{% endif %}{% endif %}</td>
 <td>{% if rep %}<details><summary>{{ rep.counts }}</summary>{% for c in rep.checks %}<div><span class="badge b-{{ c.status }}">{{ c.status }}</span> {{ c.name }} — <small>{{ c.detail|short(220) }}</small></div>{% endfor %}</details>{% endif %}</td></tr>{% endfor %}
 </table>
 {% if d.tests %}<h3>Tests</h3><p>{{ d.tests.total }} tests : {{ d.tests.passed }} réussis, {{ d.tests.failed }} échoués, {{ d.tests.errors }} erreurs, {{ d.tests.skipped }} ignorés — {{ d.tests.finished_at|dt }}</p>

@@ -111,3 +111,25 @@ def test_serveur_refuse_une_base_d_un_autre_environnement(busy):
     finally:
         httpd.shutdown()
         httpd.server_close()
+
+
+def test_rapports_d_audit_d_une_autre_base_non_affiches(busy, tmp_path):
+    """La page Audit ne doit afficher que les rapports portant sur la base affichée."""
+    from app.audit import common
+    from app.audit.finance import run_checks
+
+    common.REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    autre = {"name": "security", "status": "WARN", "environment": "simulation",
+             "db_path": str(tmp_path / "autre-base.db"), "counts": {"PASS": 22, "WARN": 1},
+             "checks": [{"name": "sauvegardes", "status": "WARN", "detail": "AUTRE BASE"}]}
+    (common.REPORTS_DIR / "security-simulation.json").write_text(json.dumps(autre), encoding="utf-8")
+    (common.REPORTS_DIR / "full-simulation.json").write_text(
+        json.dumps({**autre, "name": "full"}), encoding="utf-8")
+    common.save_report(run_checks(busy.db, busy.limits, active_probes=False))  # rapport réel sur cette base
+
+    status, html = render(busy.db, busy.limits, "/audit")
+    assert status == 200
+    assert "AUTRE BASE" not in html
+    assert "autre base (" in html and "autre-base.db" in html
+    assert "non exécuté sur cette base" in html
+    assert "triggers_de_protection_presents" in html  # le rapport finance porte bien sur cette base

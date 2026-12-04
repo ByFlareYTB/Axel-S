@@ -5,7 +5,7 @@ Date : 2026-12-04. Chiffres issus des exécutions réelles de `python scripts/ru
 (reproductibles ; voir [`README.md`](README.md)).
 
 **En une phrase** : la plomberie financière, multi-agents, de réinvestissement, de sécurité et d'audit
-est implémentée et testée (149 tests réussis, 13/13 étapes du scénario, audits sans échec) ; **le cerveau
+est implémentée et testée (150 tests réussis, 13/13 étapes du scénario, audits sans échec) ; **le cerveau
 réel (Claude via l'API) n'a jamais été appelé**, faute d'identifiants : toutes les exécutions vérifiées
 utilisent des réponses IA simulées.
 
@@ -31,7 +31,7 @@ utilisent des réponses IA simulées.
 
 | Vérification | Résultat |
 |---|---|
-| Suite pytest (`python scripts/run_tests.py`) | **149 réussis, 0 échec, 1 ignoré** (test API réelle payant) — détail : [`audit/TEST_RESULTS.md`](audit/TEST_RESULTS.md) |
+| Suite pytest (`python scripts/run_tests.py`) | **150 réussis, 0 échec, 1 ignoré** (test API réelle payant) — détail : [`audit/TEST_RESULTS.md`](audit/TEST_RESULTS.md) |
 | Scénario section 15 (`python -m app scenario`) | **PASS 13/13** — [`audit/SCENARIO_REINVESTISSEMENT.md`](audit/SCENARIO_REINVESTISSEMENT.md) |
 | Audit finance / agents / réinvestissement / sécurité | Base de démonstration : **PASS** 25/25, 12/12, 12/12, 23/23. Base du scénario : PASS 25/25, 12/12, 12/12 ; sécurité 22 PASS + 1 avertissement (`sauvegardes` : aucune sauvegarde de cette base) |
 | Audit système | PASS hors identifiants API : **SAUTÉ — EN ATTENTE DE CONFIGURATION** |
@@ -42,7 +42,8 @@ exécuter des outils ; une tentative de hausse de plafond par un non-propriétai
 un chemin absolu était ré-enraciné dans l'espace de travail au lieu d'être refusé ; le tableau de bord
 coupait la connexion sur une base d'un autre environnement ; le récupérateur HTTP suivait les
 redirections sans revalidation (SSRF) ; l'audit des sauvegardes confondait deux bases du même
-environnement ; l'audit de sécurité ne sondait pas le chemin réel des permissions d'outils. Aucun test n'a
+environnement ; l'audit de sécurité ne sondait pas le chemin réel des permissions d'outils ; la page Audit du tableau de
+bord affichait le dernier rapport de l'environnement même s'il portait sur une autre base. Aucun test n'a
 été supprimé ou affaibli pour obtenir un résultat positif.
 
 ## 3. Ce qui reste simulé

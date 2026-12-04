@@ -7,7 +7,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from ..config import ROOT, Limits
+from ..audit import common as audit_common
+from ..config import Limits
 from ..db.connection import Database
 from ..finance import ledger
 from ..finance.guard import Guard
@@ -16,7 +17,6 @@ from ..projects.service import ProjectService
 from ..reinvestment.service import ReinvestmentService
 from ..security import audit_log, kill_switch
 
-REPORTS = ROOT / "audit" / "reports"
 
 
 def _rows(db: Database, sql: str, params: tuple = ()) -> list[dict]:
@@ -28,6 +28,26 @@ def _json(path: Path) -> dict | None:
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
+
+
+def _same_file(a: str | Path, b: str | Path) -> bool:
+    try:
+        return Path(a).resolve() == Path(b).resolve()
+    except (OSError, TypeError, ValueError):
+        return False
+
+
+def _report_for_db(path: Path, db: Database) -> tuple[dict | None, str | None]:
+    """Rapport d'audit seulement s'il porte sur CETTE base ; sinon (None, base auditée).
+
+    Les rapports sont écrits par environnement : sans ce contrôle, la page d'une
+    base afficherait le résultat d'un audit exécuté sur une autre base."""
+    rep = _json(path)
+    if rep is None:
+        return None, None
+    if _same_file(rep.get("db_path", ""), db.path):
+        return rep, None
+    return None, str(rep.get("db_path") or "inconnue")
 
 
 def overview(db: Database, limits: Limits) -> dict:
@@ -145,6 +165,10 @@ def reinvestments(db: Database, limits: Limits) -> dict:
 def audit(db: Database, limits: Limits) -> dict:
     chain_ok, problems = audit_log.verify_chain(db)
     env = db.environment
+    reports_dir = audit_common.REPORTS_DIR
+    full = _report_for_db(reports_dir / f"full-{env}.json", db)
+    reports = {name: _report_for_db(reports_dir / f"{name}-{env}.json", db)
+               for name in ("system", "finance", "agents", "reinvestment", "security")}
     return {
         "decisions": _rows(db, "SELECT * FROM decisions ORDER BY created_at DESC LIMIT 100"),
         "refused": _rows(db, "SELECT * FROM audit_log WHERE event_type='operation_refused' ORDER BY seq DESC LIMIT 100"),
@@ -159,10 +183,10 @@ def audit(db: Database, limits: Limits) -> dict:
         "approvals": _rows(db, "SELECT * FROM approvals ORDER BY created_at DESC LIMIT 100"),
         "chain_ok": chain_ok, "chain_problems": problems[:10],
         "events_total": db.scalar("SELECT COUNT(*) FROM audit_log", (), 0),
-        "tests": _json(REPORTS / "tests.json"),
-        "full_report": _json(REPORTS / f"full-{env}.json"),
-        "reports": {name: _json(REPORTS / f"{name}-{env}.json")
-                    for name in ("system", "finance", "agents", "reinvestment", "security")},
+        "tests": _json(reports_dir / "tests.json"),
+        "full_report": full[0], "full_report_other_db": full[1],
+        "reports": {name: rep for name, (rep, _) in reports.items()},
+        "reports_other_db": {name: other for name, (_, other) in reports.items() if other},
     }
 
 
