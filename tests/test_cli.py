@@ -152,3 +152,38 @@ def test_modification_d_une_limite_validee_et_journalisee(tmp_path, capsys, cfg)
 def test_scenario_par_la_cli(tmp_path, capsys):
     code, out = run(capsys, "scenario", "--db", str(tmp_path / "sc.db"), "--no-report")
     assert code == 0 and "PASS (13/13" in out
+
+
+def test_sauvegarde_coherente_et_restaurable(tmp_path, capsys, cfg):
+    run(capsys, "init", *db_args(tmp_path))
+    code, out = run(capsys, "backup", *db_args(tmp_path))
+    assert code == 0
+    path = out.strip().split(": ", 1)[1]
+    from app.db.connection import Database
+    orig = Database(tmp_path / "simulation.db", "simulation")
+    copy = Database(path, "simulation")
+    assert ledger.all_balances(copy) == ledger.all_balances(orig)
+    assert ledger.verify_journal_chain(copy)[0]
+    assert copy.scalar("SELECT COUNT(*) FROM agents") == 8
+
+
+def test_modification_manuelle_de_la_configuration_detectee(tmp_path, cfg):
+    path = tmp_path / "simulation.db"
+    build_context("simulation", db_path=path, config_dir=cfg).db.close()
+    raw = json.loads((cfg / "limits.json").read_text())
+    raw["daily_spend_limit_cents"] = 150                 # modification faite hors de la CLI
+    (cfg / "limits.json").write_text(json.dumps(raw), encoding="utf-8")
+    ctx = build_context("simulation", db_path=path, config_dir=cfg)
+    ev = ctx.db.one("SELECT * FROM audit_log WHERE event_type='config_change' ORDER BY seq DESC LIMIT 1")
+    assert ev["actor"] == "external" and ev["severity"] == "alert"
+    assert ctx.limits.daily_spend_limit_cents == 150
+
+
+def test_sauvegardes_propres_a_chaque_base(tmp_path, capsys, cfg):
+    from app.db.connection import Database
+    from app.security import backup
+    run(capsys, "init", *db_args(tmp_path))
+    run(capsys, "backup", *db_args(tmp_path))
+    other = build_context("simulation", db_path=tmp_path / "autre.db", config_dir=cfg)
+    assert backup.latest_backup(other.db) is None           # la sauvegarde de simulation.db ne compte pas
+    assert backup.latest_backup(Database(tmp_path / "simulation.db", "simulation")) is not None

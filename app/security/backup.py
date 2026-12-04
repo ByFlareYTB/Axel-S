@@ -12,7 +12,8 @@ def backup(db: Database, dest_dir: Path | None = None, label: str = "manual") ->
     dest_dir = Path(dest_dir or db.path.parent / "backups")
     dest_dir.mkdir(parents=True, exist_ok=True)
     stamp = db.now().replace(":", "").replace("-", "").replace(".", "")[:15]
-    dest = dest_dir / f"{db.environment}-{stamp}-{label}.db"
+    # nom = fichier de base + environnement : deux bases du même environnement ne partagent pas leurs sauvegardes
+    dest = dest_dir / f"{db.path.stem}__{db.environment}-{stamp}-{label}.db"
     target = sqlite3.connect(str(dest))
     try:
         db.conn.backup(target)
@@ -24,5 +25,5 @@ def backup(db: Database, dest_dir: Path | None = None, label: str = "manual") ->
 
 def latest_backup(db: Database) -> Path | None:
     d = db.path.parent / "backups"
-    files = sorted(d.glob(f"{db.environment}-*.db")) if d.exists() else []
+    files = sorted(d.glob(f"{db.path.stem}__{db.environment}-*.db")) if d.exists() else []
     return files[-1] if files else None

@@ -468,3 +468,17 @@ def test_falsification_detectee_par_les_chaines_d_empreintes(ctx):
     from app.audit.security import run_checks as sec
     assert fin(ctx.db, ctx.limits).status == "FAIL"
     assert sec(ctx.db, ctx.limits, active_probes=False).status == "FAIL"
+
+
+def test_redirection_vers_une_adresse_interne_refusee():
+    """Le récupérateur HTTP réel revalide chaque redirection (SSRF par redirection)."""
+    import urllib.request
+    from app.bootstrap import _safe_redirect_handler
+    h = _safe_redirect_handler()
+    req = urllib.request.Request("http://93.184.215.14/page")
+    for target in ("http://127.0.0.1/admin", "http://169.254.169.254/latest/meta-data/", "file:///etc/passwd",
+                   "http://10.0.0.1/"):
+        with pytest.raises(PolicyViolation):
+            h.redirect_request(req, None, 302, "Found", {}, target)
+    ok = h.redirect_request(req, None, 302, "Found", {}, "http://93.184.215.34/autre-page")
+    assert ok.full_url == "http://93.184.215.34/autre-page"

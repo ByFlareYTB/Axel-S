@@ -29,10 +29,28 @@ def make_llm(mode: str, settings, environment: str):
     raise ConfigError(f"Mode IA inconnu: {mode}")
 
 
+def _safe_redirect_handler():
+    """Chaque redirection est revalidée (anti-SSRF) : une page publique ne peut pas
+    rediriger vers localhost, une IP privée ou un service de métadonnées."""
+    import urllib.request
+
+    from .security.validation import validate_public_url
+
+    class SafeRedirect(urllib.request.HTTPRedirectHandler):
+        max_redirections = 3
+
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            validate_public_url(newurl)
+            return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+    return SafeRedirect()
+
+
 def default_http_fetcher(url: str) -> tuple[str, str]:
     import urllib.request
+    opener = urllib.request.build_opener(_safe_redirect_handler())
     req = urllib.request.Request(url, headers={"User-Agent": "entrepreneur-research-bot/0.3"})
-    with urllib.request.urlopen(req, timeout=15) as r:  # nosec - URL validée (anti-SSRF) en amont
+    with opener.open(req, timeout=15) as r:  # nosec - URL validée (anti-SSRF) en amont et à chaque redirection
         ctype = r.headers.get("Content-Type", "")
         data = r.read(500_000)
     return ctype, data.decode("utf-8", errors="replace")
