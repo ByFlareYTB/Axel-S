@@ -1,0 +1,19 @@
+{
+  "_comment": "Plafonds du propriétaire. Fichier lu en lecture seule par le programme. Aucun agent ne peut le modifier. Toute modification est détectée (empreinte SHA-256) et journalisée.",
+  "currency": "USD",
+  "initial_capital_cents": 5000,
+  "initial_allocation_cents": {"ai": 1000, "tools": 500, "experiments": 2000, "reserve": 1500},
+  "daily_spend_limit_cents": 200,
+  "max_per_experiment_cents": 500,
+  "max_single_investment_cents": 500,
+  "min_reserve_share_bp": 2000,
+  "ceo_budget_cents": 300,
+  "agent_default_budget_cents": 100,
+  "max_tool_iterations_per_mission": 8,
+  "max_delegation_depth": 2,
+  "max_missions_per_run": 12,
+  "max_api_calls_per_run": 40,
+  "min_max_tokens": 1024,
+  "max_outreach_drafts_per_day": 10,
+  "default_reinvestment_policy_bp": {"growth": 4000, "new_ventures": 2500, "agents": 1500, "reserve": 2000}
+}

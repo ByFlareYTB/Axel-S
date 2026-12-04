@@ -1,0 +1,15 @@
+[project]
+name = "claude-entrepreneur"
+version = "0.3.0"
+description = "Holding numérique autonome, vérifiable et auditable (CLAUDE ENTREPRENEUR V3)"
+requires-python = ">=3.11"
+dependencies = ["anthropic>=2.17", "jsonschema>=4.20", "Jinja2>=3.1"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "real_api: test d'intégration avec l'API Anthropic réelle (désactivé par défaut, RUN_REAL_API_TESTS=1)",
+]

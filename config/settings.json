@@ -1,0 +1,24 @@
+{
+  "_comment": "Réglages techniques du propriétaire (modèle IA, tarifs). Les tarifs sont en micro-USD par million de tokens (4000000 = 4,00 USD / MTok). Vérifier les tarifs en vigueur avant usage réel.",
+  "ai": {
+    "model": "claude-opus-5-5",
+    "effort": "medium",
+    "max_tokens": 6000,
+    "server_side_fallbacks": true,
+    "fallback_models_for_holds": ["claude-opus-5", "claude-opus-4-8"],
+    "web_search_max_uses": 3,
+    "request_timeout_seconds": 120
+  },
+  "pricing_micro_usd_per_mtok": {
+    "claude-opus-5-5":   {"input": 4000000,  "output": 20000000, "cache_write": 5000000,  "cache_read": 200000},
+    "claude-opus-5":     {"input": 5000000,  "output": 25000000, "cache_write": 6250000,  "cache_read": 500000},
+    "claude-opus-4-8":   {"input": 5000000,  "output": 25000000, "cache_write": 6250000,  "cache_read": 500000},
+    "claude-sonnet-5-5": {"input": 2000000,  "output": 10000000, "cache_write": 2500000,  "cache_read": 100000},
+    "claude-sonnet-5":   {"input": 2000000,  "output": 10000000, "cache_write": 2500000,  "cache_read": 200000},
+    "claude-haiku-5-5":  {"input": 500000,   "output": 2500000,  "cache_write": 625000,   "cache_read": 50000},
+    "claude-fable-5-2":  {"input": 8000000,  "output": 40000000, "cache_write": 10000000, "cache_read": 200000}
+  },
+  "unknown_model_pricing": {"input": 10000000, "output": 50000000, "cache_write": 12500000, "cache_read": 1000000},
+  "web_search_micro_usd_per_request": 10000,
+  "web_fetch_micro_usd_per_request": 0
+}
