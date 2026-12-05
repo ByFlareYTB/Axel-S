@@ -2,17 +2,19 @@
 
 Liste honnête de ce que le système **ne fait pas**, fait partiellement, ou n'a pas pu être vérifié.
 
-## Non vérifié faute d'identifiants
+## Vérifié une seule fois avec l'API réelle
 
-- **Aucun appel à l'API Anthropic réelle n'a été effectué** pendant la construction : aucune clé ni
-  profil `ant auth login` n'était disponible. Le client réel (`app/llm/anthropic_client.py`) a été testé
-  avec un client factice qui vérifie la forme des requêtes (réflexion adaptative, `effort`, bêta de repli
-  serveur), la normalisation des réponses, le calcul des coûts et la chaîne complète en environnement
-  `live` (engagement → appel → comptabilisation). Le test réel existe (`tests/test_real_api.py`, coût
-  plafonné à 25 cents) mais il est **ignoré** tant que `RUN_REAL_API_TESTS=1` et des identifiants ne sont
-  pas fournis.
+- **Un seul appel réel à l'API Anthropic** a été effectué, par le propriétaire sur sa machine
+  (2026-12-05, `tests/test_real_api.py`) : une mission du Strategy Analyst réussie en un appel,
+  `claude-opus-5-5`, 3 582 + 109 tokens, coût calculé 0,0165 USD, 2 cents débités
+  ([rapport](rapports_proprietaire/2026-12-05-windows11.txt)). Ce coût est calculé à partir de la table de
+  tarifs de `config/settings.json` ; il n'a pas été rapproché de la facture de la Console.
+- Le reste du client réel a été testé avec un client factice (forme des requêtes, normalisation des
+  réponses, coûts, chaîne `live`). Le repli serveur, les refus du modèle et les réponses longues n'ont
+  pas été observés en réel.
 - Conséquence : la **qualité des décisions** de Claude dans ce rôle (pertinence des opportunités,
-  respect des consignes en situation réelle, coût moyen d'un cycle) n'est pas mesurée.
+  respect des consignes en situation réelle, coût moyen d'un cycle) n'est pas encore mesurée : aucun cycle
+  multi-agents réel n'a été exécuté.
 - La recherche web (outil serveur `web_search_20260209`) et le comptage exact des tokens n'ont jamais été
   exercés réellement. `fetch_url` a été testé avec un récupérateur factice ; le récupérateur HTTP réel
   (`urllib`) n'a pas été exécuté contre Internet (seule sa revalidation des redirections est testée).
@@ -58,4 +60,5 @@ Liste honnête de ce que le système **ne fait pas**, fait partiellement, ou n'a
   spécialisé et Claude Opus 5.5, un agent dispose de quelques appels seulement par plafond.
 - Le plafond quotidien suit le jour UTC.
 - Le ROI d'un investissement est une mesure avant/après, sans attribution causale.
-- Le système a été testé sur Linux (Python 3.13, SQLite 3.53) ; Windows/macOS non testés.
+- Le système a été testé sur Linux (Python 3.13.18, SQLite 3.53.1) et par le propriétaire sous Windows 11
+  (Python 3.13.9, SQLite 3.50.4, Git Bash) ; macOS non testé.

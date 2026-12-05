@@ -1,13 +1,15 @@
 # État final — CLAUDE ENTREPRENEUR V3
 
-Date : 2026-12-04. Chiffres issus des exécutions réelles de `python scripts/run_tests.py`,
+Date : 2026-12-04, mis à jour le 2026-12-05 (premier test réel). Chiffres issus des exécutions réelles de `python scripts/run_tests.py`,
 `python -m app scenario` et `python -m app.audit.full --env simulation --with-tests`
 (reproductibles ; voir [`README.md`](README.md)).
 
 **En une phrase** : la plomberie financière, multi-agents, de réinvestissement, de sécurité et d'audit
-est implémentée et testée (152 tests réussis, 13/13 étapes du scénario, audits sans échec) ; **le cerveau
-réel (Claude via l'API) n'a jamais été appelé**, faute d'identifiants : toutes les exécutions vérifiées
-utilisent des réponses IA simulées.
+est implémentée et testée (152 tests réussis sous Linux et sous Windows 11, 13/13 étapes du scénario,
+audits sans échec). **Le vrai Claude a été appelé une seule fois** (test d'intégration du 2026-12-05 : une
+mission réussie, coût 0,0165 USD) : la chaîne réelle fonctionne, mais la qualité des décisions des agents
+sur un vrai cycle n'est **pas encore évaluée** ; toutes les autres exécutions utilisent des réponses IA
+simulées.
 
 ## 1. Ce qui fonctionne réellement
 
@@ -34,7 +36,9 @@ utilisent des réponses IA simulées.
 | Suite pytest (`python scripts/run_tests.py`) | **152 réussis, 0 échec, 1 ignoré** (test API réelle payant) — détail : [`audit/TEST_RESULTS.md`](audit/TEST_RESULTS.md) |
 | Scénario section 15 (`python -m app scenario`) | **PASS 13/13** — [`audit/SCENARIO_REINVESTISSEMENT.md`](audit/SCENARIO_REINVESTISSEMENT.md) |
 | Audit finance / agents / réinvestissement / sécurité | Base de démonstration : **PASS** 25/25, 12/12, 12/12, 23/23. Base du scénario : PASS 25/25, 12/12, 12/12 ; sécurité 22 PASS + 1 avertissement (`sauvegardes` : aucune sauvegarde de cette base) |
-| Audit système | PASS hors identifiants API : **SAUTÉ — EN ATTENTE DE CONFIGURATION** |
+| Audit système | PASS (13/13 sur la machine du propriétaire, identifiants détectés) |
+| Machine du propriétaire (Windows 11, Python 3.13.9, SQLite 3.50.4), `python scripts/rapport_pc.py` | **152 réussis, 1 ignoré** en 52 s ; démonstration et audit complet **PASS** — [`audit/rapports_proprietaire/2026-12-05-windows11.txt`](audit/rapports_proprietaire/2026-12-05-windows11.txt) |
+| **Test API réelle** (`tests/test_real_api.py`, 2026-12-05) | **RÉUSSI** : mission du Strategy Analyst `completed` en un appel, `claude-opus-5-5`, 3 582 tokens d'entrée, 109 de sortie, coût calculé 0,0165 USD (tarif 4 $ / 20 $ par million de tokens), 2 cents débités (arrondi supérieur), aucun engagement restant ouvert, équation comptable vérifiée |
 | Tests adverses (section 16) | dépassement de budget, CEO modifiant ses droits, dépenses concurrentes, réinvestissement > bénéfice, double enregistrement (y compris en parallèle), API indisponible, réponses mal formées, injection de prompt, interruption pendant une transaction (`os._exit`, `SIGKILL`), redémarrage après opération incomplète — tous bloqués ou récupérés |
 
 Défauts trouvés **par les tests** et corrigés pendant la construction : un agent suspendu pouvait encore
@@ -57,7 +61,8 @@ l'engagement « pire cas » (la mission aurait été refusée avant tout appel) 
 ## 4. Ce qui nécessite une clé API
 
 - Tout cycle avec le vrai Claude (`run-cycle --llm anthropic`), la recherche web, le comptage exact des
-  tokens, et le test `tests/test_real_api.py`. Mise en place :
+  tokens, et le test `tests/test_real_api.py` (réussi le 2026-12-05 sur la machine du propriétaire).
+  Mise en place :
   ```bash
   ant auth login        # ou : export ANTHROPIC_API_KEY=...
   RUN_REAL_API_TESTS=1 python -m pytest -m real_api -q     # quelques cents, plafond 25 cents
@@ -85,8 +90,9 @@ maintenir à jour.
 
 ## 7. Prochaines étapes
 
-1. Fournir des identifiants (`ant auth login`) et lancer le test réel (plafond 25 cents), puis un premier cycle
-   `live` avec un objectif précis ; relire `owner approvals` et le tableau de bord.
+1. ~~Fournir des identifiants et lancer le test réel~~ : fait le 2026-12-05 (réussi, 0,0165 USD).
+   Suite : un premier cycle `live` avec un objectif précis, avec l'accord explicite du propriétaire ;
+   relire `owner approvals` et le tableau de bord.
 2. Mesurer le coût réel d'un cycle et ajuster modèle, `effort`, `max_tokens` et plafonds d'agents.
 3. Ancrer périodiquement l'empreinte de tête des chaînes hors de la machine (fichier signé, dépôt distant).
 4. Importer les encaissements d'un prestataire de paiement (référence externe = clé d'idempotence).
@@ -116,10 +122,10 @@ maintenir à jour.
 | Tableau de bord A–F | IMPLÉMENTÉE ET TESTÉE |
 | Commandes d'audit (system, agents, finance, reinvestment, security, full) | IMPLÉMENTÉE ET TESTÉE |
 | Arrêt d'urgence, journal d'audit, injection, SSRF, chemins, sauvegardes, surveillance de configuration | IMPLÉMENTÉE ET TESTÉE |
-| Client Claude réel (Messages API, réflexion adaptative, repli serveur) | IMPLÉMENTÉE MAIS NON TESTÉE contre l'API réelle — EN ATTENTE DE CONFIGURATION (identifiants Anthropic) |
-| Recherche web (outil serveur) | IMPLÉMENTÉE MAIS NON TESTÉE — EN ATTENTE DE CONFIGURATION |
+| Client Claude réel (Messages API, réflexion adaptative, repli serveur) | IMPLÉMENTÉE ET TESTÉE — une mission réelle réussie (2026-12-05) ; repli serveur non déclenché (pas de refus) ; cycle complet multi-agents réel pas encore exécuté |
+| Recherche web (outil serveur) | IMPLÉMENTÉE MAIS NON TESTÉE (le test réel n'utilise pas l'agent qui en dispose) |
 | Récupération de pages web réelles (`urllib`) | IMPLÉMENTÉE MAIS NON TESTÉE contre Internet (validation et redirections testées) |
-| Comptage exact des tokens (endpoint `count_tokens`) | IMPLÉMENTÉE MAIS NON TESTÉE — EN ATTENTE DE CONFIGURATION |
+| Comptage exact des tokens (endpoint `count_tokens`) | IMPLÉMENTÉE MAIS NON VÉRIFIÉE : appelé pendant le test réel, mais son résultat n'est pas enregistré (en cas d'échec, une borne prudente le remplace) |
 | Comportement des agents en démonstration | SIMULÉE UNIQUEMENT (`DemoLLM`) |
 | Exécution automatique de paiements | NON IMPLÉMENTÉE (volontairement) |
 | Intégration prestataire de paiement, e-mail, plateformes de publication, signature de contrats | NON IMPLÉMENTÉE |

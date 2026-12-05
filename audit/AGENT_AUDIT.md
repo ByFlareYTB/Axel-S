@@ -97,9 +97,9 @@ PASS. Tests : `tests/test_agents.py` (30 fonctions, 38 cas avec les paramétrisa
 
 ## Limites
 
-- Toutes les exécutions vérifiées ici utilisent des clients IA **simulés**. Le comportement réel de
-  Claude (qualité des décisions, respect des consignes) n'a pas été évalué : le test réel existe mais
-  attend des identifiants (voir `FINAL_STATUS.md`).
+- Les exécutions vérifiées ici utilisent des clients IA **simulés**, sauf un test d'intégration réel
+  (2026-12-05 : une mission du Strategy Analyst réussie, 0,0165 USD). Le comportement réel de Claude sur
+  un cycle complet (qualité des décisions, délégations, respect des consignes) n'a pas encore été évalué.
 - Les agents ne s'exécutent pas en continu : un cycle est lancé explicitement (CLI ou tâche planifiée
   externe), puis s'arrête.
 - La mémoire est recherchée par mots-clés (pas de recherche sémantique).

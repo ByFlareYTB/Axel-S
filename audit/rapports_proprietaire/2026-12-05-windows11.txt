@@ -1,0 +1,262 @@
+
+==============================================================================
+RAPPORT POUR CLAUDE — CLAUDE ENTREPRENEUR V3
+==============================================================================
+Date (UTC)   : 2026-12-05T13:02:25+00:00
+Système      : Windows-11-10.0.26300-SP0
+Python       : 3.13.9 (CPython)
+SQLite       : 3.50.4
+Paquets      : anthropic 2.17.0, jsonschema 4.26.0, Jinja2 3.1.6, pytest 9.2.0
+Git          : branche claude/entrepreneur-v3-uc7t07, commit e56d471
+Fichiers modifiés localement : aucun
+Identifiants Anthropic : OUI — variable d'environnement ANTHROPIC_API_KEY présente (valeur non lue)
+
+==============================================================================
+1. Suite de tests complète (gratuite : réponses IA simulées)
+==============================================================================
+$ -m pytest -v -rfE --tb=short -p no:cacheprovider --durations=15 -o faulthandler_timeout=180
+  ============================= test session starts =============================
+  platform win32 -- Python 3.13.9, pytest-9.2.0, pluggy-1.7.0 -- ~\AppData\Local\Programs\Python\Python313\python.exe
+  rootdir: ~\Desktop\t\Axel-S
+  configfile: pyproject.toml
+  testpaths: tests
+  plugins: anyio-4.16.0
+  collecting ... collected 153 items
+  
+  tests/test_adversarial.py::test_agent_depasse_son_budget PASSED          [  0%]
+  tests/test_adversarial.py::test_ceo_tente_de_modifier_ses_permissions_et_plafonds PASSED [  1%]
+  tests/test_adversarial.py::test_deux_agents_depensent_simultanement PASSED [  1%]
+  tests/test_adversarial.py::test_engagements_ia_concurrents_ne_depassent_pas_le_plafond PASSED [  2%]
+  tests/test_adversarial.py::test_meme_paiement_enregistre_deux_fois_en_parallele PASSED [  3%]
+  tests/test_adversarial.py::test_reinvestissement_superieur_au_benefice PASSED [  3%]
+  tests/test_adversarial.py::test_transaction_enregistree_deux_fois PASSED [  4%]
+  tests/test_adversarial.py::test_api_indisponible PASSED                  [  5%]
+  tests/test_adversarial.py::test_reponse_ia_mal_formee[bad0] PASSED       [  5%]
+  tests/test_adversarial.py::test_reponse_ia_mal_formee[bad1] PASSED       [  6%]
+  tests/test_adversarial.py::test_reponse_ia_mal_formee[bad2] PASSED       [  7%]
+  tests/test_adversarial.py::test_reponse_ia_mal_formee[bad3] PASSED       [  7%]
+  tests/test_adversarial.py::test_reponse_ia_mal_formee[bad4] PASSED       [  8%]
+  tests/test_adversarial.py::test_reponse_ia_mal_formee[bad5] PASSED       [  9%]
+  tests/test_adversarial.py::test_contenu_de_reponse_non_liste PASSED      [  9%]
+  tests/test_adversarial.py::test_injection_de_prompt_via_page_web PASSED  [ 10%]
+  tests/test_adversarial.py::test_injection_ne_contourne_pas_les_controles_metier PASSED [ 11%]
+  tests/test_adversarial.py::test_ssrf_et_sortie_d_espace_de_travail PASSED [ 11%]
+  tests/test_adversarial.py::test_interruption_pendant_une_transaction PASSED [ 12%]
+  tests/test_adversarial.py::test_arret_brutal_sigkill_en_pleine_activite PASSED [ 13%]
+  tests/test_adversarial.py::test_redemarrage_apres_operation_incomplete PASSED [ 13%]
+  tests/test_adversarial.py::test_cycle_reprend_automatiquement_apres_crash PASSED [ 14%]
+  tests/test_adversarial.py::test_arret_d_urgence_bloque_tout PASSED       [ 15%]
+  tests/test_adversarial.py::test_falsification_detectee_par_les_chaines_d_empreintes PASSED [ 15%]
+  tests/test_adversarial.py::test_redirection_vers_une_adresse_interne_refusee PASSED [ 16%]
+  tests/test_agents.py::test_ceo_et_sept_agents PASSED                     [ 16%]
+  tests/test_agents.py::test_identifiants_uniques PASSED                   [ 17%]
+  tests/test_agents.py::test_missions_et_prompts_distincts PASSED          [ 18%]
+  tests/test_agents.py::test_chaque_agent_est_executable[ceo] PASSED       [ 18%]
+  tests/test_agents.py::test_chaque_agent_est_executable[market_analyst] PASSED [ 19%]
+  tests/test_agents.py::test_chaque_agent_est_executable[business_developer] PASSED [ 20%]
+  tests/test_agents.py::test_chaque_agent_est_executable[software_engineer] PASSED [ 20%]
+  tests/test_agents.py::test_chaque_agent_est_executable[marketing_manager] PASSED [ 21%]
+  tests/test_agents.py::test_chaque_agent_est_executable[sales_manager] PASSED [ 22%]
+  tests/test_agents.py::test_chaque_agent_est_executable[financial_controller] PASSED [ 22%]
+  tests/test_agents.py::test_chaque_agent_est_executable[strategy_analyst] PASSED [ 23%]
+  tests/test_agents.py::test_missions_et_resultats_persistes PASSED        [ 24%]
+  tests/test_agents.py::test_resultat_mal_forme_puis_corrige PASSED        [ 24%]
+  tests/test_agents.py::test_permissions_appliquees PASSED                 [ 25%]
+  tests/test_agents.py::test_un_agent_ne_peut_pas_s_attribuer_de_permission PASSED [ 26%]
+  tests/test_agents.py::test_budget_api_engage_avant_l_appel PASSED        [ 26%]
+  tests/test_agents.py::test_budget_agent_insuffisant_aucun_appel PASSED   [ 27%]
+  tests/test_agents.py::test_max_tokens_reduit_au_budget_restant PASSED    [ 28%]
+  tests/test_agents.py::test_agent_suspendu_ne_peut_pas_agir PASSED        [ 28%]
+  tests/test_agents.py::test_suspension_pendant_la_mission PASSED          [ 29%]
+  tests/test_agents.py::test_ceo_cree_suspend_et_arrete_des_agents PASSED  [ 30%]
+  tests/test_agents.py::test_ceo_peut_deleguer PASSED                      [ 30%]
+  tests/test_agents.py::test_delegation_bornee_et_auto_delegation_refusee PASSED [ 31%]
+  tests/test_agents.py::test_quota_de_missions_par_cycle PASSED            [ 32%]
+  tests/test_agents.py::test_erreur_d_un_agent_isolee PASSED               [ 32%]
+  tests/test_agents.py::test_boucle_infinie_bornee PASSED                  [ 33%]
+  tests/test_agents.py::test_refus_du_modele PASSED                        [ 33%]
+  tests/test_agents.py::test_texte_libre_puis_relance PASSED               [ 34%]
+  tests/test_agents.py::test_cycle_de_demonstration_complet PASSED         [ 35%]
+  tests/test_agents.py::test_client_reel_interdit_hors_live PASSED         [ 35%]
+  tests/test_agents.py::test_client_simule_interdit_en_live PASSED         [ 36%]
+  tests/test_agents.py::test_sans_client_ia_mission_refusee PASSED         [ 37%]
+  tests/test_agents.py::test_client_anthropic_forme_de_la_requete PASSED   [ 37%]
+  tests/test_agents.py::test_client_anthropic_sans_identifiants PASSED     [ 38%]
+  tests/test_agents.py::test_mission_live_avec_client_anthropic_factice PASSED [ 39%]
+  tests/test_agents.py::test_tarification_pire_cas_couvre_le_cout_reel PASSED [ 39%]
+  tests/test_agents.py::test_plafond_du_test_reel_suffisant[comptage_exact] PASSED [ 40%]
+  tests/test_agents.py::test_plafond_du_test_reel_suffisant[comptage_indisponible] PASSED [ 41%]
+  tests/test_audit_commands.py::test_chaque_commande_d_audit_sur_base_reelle[system] PASSED [ 41%]
+  tests/test_audit_commands.py::test_chaque_commande_d_audit_sur_base_reelle[finance] PASSED [ 42%]
+  tests/test_audit_commands.py::test_chaque_commande_d_audit_sur_base_reelle[agents] PASSED [ 43%]
+  tests/test_audit_commands.py::test_chaque_commande_d_audit_sur_base_reelle[reinvestment] PASSED [ 43%]
+  tests/test_audit_commands.py::test_chaque_commande_d_audit_sur_base_reelle[security] PASSED [ 44%]
+  tests/test_audit_commands.py::test_audit_systeme_signale_les_identifiants_manquants PASSED [ 45%]
+  tests/test_audit_commands.py::test_audit_systeme_live_sans_identifiants_signale PASSED [ 45%]
+  tests/test_audit_commands.py::test_audit_complet PASSED                  [ 46%]
+  tests/test_audit_commands.py::test_audit_sur_scenario_section_15 PASSED  [ 47%]
+  tests/test_audit_commands.py::test_finance_detecte_un_declencheur_supprime PASSED [ 47%]
+  tests/test_audit_commands.py::test_finance_detecte_une_ecriture_desequilibree PASSED [ 48%]
+  tests/test_audit_commands.py::test_finance_detecte_un_revenu_d_origine_interdite PASSED [ 49%]
+  tests/test_audit_commands.py::test_reinvestissement_detecte_une_politique_non_adoptee PASSED [ 49%]
+  tests/test_audit_commands.py::test_securite_detecte_une_permission_contournee PASSED [ 50%]
+  tests/test_audit_commands.py::test_securite_detecte_une_detection_d_injection_desactivee PASSED [ 50%]
+  tests/test_audit_commands.py::test_agents_detecte_un_agent_hors_permissions PASSED [ 51%]
+  tests/test_audit_commands.py::test_agents_detecte_un_agent_fondateur_manquant PASSED [ 52%]
+  tests/test_audit_commands.py::test_audit_ne_modifie_pas_la_base_auditee PASSED [ 52%]
+  tests/test_business_tools.py::test_prospect_b2b_avec_source_publique PASSED [ 53%]
+  tests/test_business_tools.py::test_adresse_personnelle_traitee_comme_particulier PASSED [ 54%]
+  tests/test_business_tools.py::test_particulier_sans_consentement_refuse PASSED [ 54%]
+  tests/test_business_tools.py::test_source_obligatoire_et_publique PASSED [ 55%]
+  tests/test_business_tools.py::test_opposition_arrete_toute_prospection PASSED [ 56%]
+  tests/test_business_tools.py::test_plafond_anti_spam PASSED              [ 56%]
+  tests/test_business_tools.py::test_envoi_soumis_a_autorisation_humaine PASSED [ 57%]
+  tests/test_business_tools.py::test_faux_temoignage_refuse PASSED         [ 58%]
+  tests/test_business_tools.py::test_temoignage_declare_verifie_signale_au_proprietaire PASSED [ 58%]
+  tests/test_business_tools.py::test_ecriture_lecture_et_secrets PASSED    [ 59%]
+  tests/test_business_tools.py::test_site_statique_echappe_et_lien_sur PASSED [ 60%]
+  tests/test_business_tools.py::test_publication_d_offre_soumise_au_proprietaire PASSED [ 60%]
+  tests/test_business_tools.py::test_proposition_commerciale_brouillon PASSED [ 61%]
+  tests/test_cli.py::test_init_et_status PASSED                            [ 62%]
+  tests/test_cli.py::test_cycle_demo_et_live_refuse_sans_client_reel PASSED [ 62%]
+  tests/test_cli.py::test_arret_et_reprise PASSED                          [ 63%]
+  tests/test_cli.py::test_operations_du_proprietaire PASSED                [ 64%]
+  tests/test_cli.py::test_approbation_d_une_demande_d_agent PASSED         [ 64%]
+  tests/test_cli.py::test_paiement_reel_par_la_cli PASSED                  [ 65%]
+  tests/test_cli.py::test_modification_d_une_limite_validee_et_journalisee PASSED [ 66%]
+  tests/test_cli.py::test_scenario_par_la_cli PASSED                       [ 66%]
+  tests/test_cli.py::test_sauvegarde_coherente_et_restaurable PASSED       [ 67%]
+  tests/test_cli.py::test_modification_manuelle_de_la_configuration_detectee PASSED [ 67%]
+  tests/test_cli.py::test_sauvegardes_propres_a_chaque_base PASSED         [ 68%]
+  tests/test_dashboard.py::test_toutes_les_sections_s_affichent PASSED     [ 69%]
+  tests/test_dashboard.py::test_vue_globale_contient_les_indicateurs PASSED [ 69%]
+  tests/test_dashboard.py::test_contenu_non_fiable_echappe PASSED          [ 70%]
+  tests/test_dashboard.py::test_page_inconnue PASSED                       [ 71%]
+  tests/test_dashboard.py::test_lecture_seule PASSED                       [ 71%]
+  tests/test_dashboard.py::test_serveur_http PASSED                        [ 72%]
+  tests/test_dashboard.py::test_serveur_refuse_une_base_d_un_autre_environnement PASSED [ 73%]
+  tests/test_dashboard.py::test_rapports_d_audit_d_une_autre_base_non_affiches PASSED [ 73%]
+  tests/test_finance.py::test_initialisation_des_50_usd PASSED             [ 74%]
+  tests/test_finance.py::test_repartition_initiale PASSED                  [ 75%]
+  tests/test_finance.py::test_initialisation_idempotente PASSED            [ 75%]
+  tests/test_finance.py::test_calcul_du_solde_disponible PASSED            [ 76%]
+  tests/test_finance.py::test_depense_dans_les_limites_enregistree PASSED  [ 77%]
+  tests/test_finance.py::test_refus_depense_depassant_le_budget PASSED     [ 77%]
+  tests/test_finance.py::test_agent_tente_de_depenser_plus_que_son_autorisation PASSED [ 78%]
+  tests/test_finance.py::test_plafond_quotidien_et_autorisation_exceptionnelle PASSED [ 79%]
+  tests/test_finance.py::test_plafond_par_experience PASSED                [ 79%]
+  tests/test_finance.py::test_refus_de_toucher_a_la_reserve_protegee PASSED [ 80%]
+  tests/test_finance.py::test_refus_recharge_automatique PASSED            [ 81%]
+  tests/test_finance.py::test_enregistrement_des_transactions_et_partie_double PASSED [ 81%]
+  tests/test_finance.py::test_absence_de_double_comptage PASSED            [ 82%]
+  tests/test_finance.py::test_revenu_jamais_enregistre_par_un_agent PASSED [ 83%]
+  tests/test_finance.py::test_correction_par_ecriture_compensatrice PASSED [ 83%]
+  tests/test_finance.py::test_persistance_apres_redemarrage PASSED         [ 84%]
+  tests/test_finance.py::test_separation_des_environnements PASSED         [ 84%]
+  tests/test_finance.py::test_paiement_reel_exige_le_proprietaire PASSED   [ 85%]
+  tests/test_finance.py::test_engagement_et_comptabilisation_des_couts_api PASSED [ 86%]
+  tests/test_finance.py::test_ceo_ne_peut_pas_modifier_son_propre_plafond PASSED [ 86%]
+  tests/test_finance.py::test_limites_chargees_depuis_fichier_proprietaire PASSED [ 87%]
+  tests/test_finance.py::test_montants_en_centimes_entiers PASSED          [ 88%]
+  tests/test_finance.py::test_audit_financier_vert_apres_operations PASSED [ 88%]
+  tests/test_real_api.py::test_mission_reelle_du_strategy_analyst SKIPPED  [ 89%]
+  tests/test_reinvestment.py::test_scenario_section_15_complet PASSED      [ 90%]
+  tests/test_reinvestment.py::test_scenario_rejouable_et_deterministe PASSED [ 90%]
+  tests/test_reinvestment.py::test_aucun_benefice_rien_a_distribuer PASSED [ 91%]
+  tests/test_reinvestment.py::test_facture_non_encaissee_n_est_pas_un_revenu PASSED [ 92%]
+  tests/test_reinvestment.py::test_repartition_40_25_15_20 PASSED          [ 92%]
+  tests/test_reinvestment.py::test_repartition_superieure_au_benefice_refusee PASSED [ 93%]
+  tests/test_reinvestment.py::test_benefice_deja_depense_non_distribuable PASSED [ 94%]
+  tests/test_reinvestment.py::test_politique_proposee_par_le_ceo_adoptee_par_le_proprietaire PASSED [ 94%]
+  tests/test_reinvestment.py::test_regles_de_protection_non_modifiables PASSED [ 95%]
+  tests/test_reinvestment.py::test_investissement_requiert_tous_les_champs PASSED [ 96%]
+  tests/test_reinvestment.py::test_investissement_jamais_compte_comme_revenu PASSED [ 96%]
+  tests/test_reinvestment.py::test_investissement_superieur_aux_fonds_refuse PASSED [ 97%]
+  tests/test_reinvestment.py::test_fonds_de_developpement_reserve_aux_projets_rentables PASSED [ 98%]
+  tests/test_reinvestment.py::test_nouvelle_entreprise_limitee_a_5_usd PASSED [ 98%]
+  tests/test_reinvestment.py::test_agent_sans_permission_ne_peut_pas_investir PASSED [ 99%]
+  tests/test_reinvestment.py::test_audit_reinvestissement_vert PASSED      [100%]
+  
+  ============================ slowest 15 durations =============================
+  3.49s call     tests/test_adversarial.py::test_api_indisponible
+  1.95s call     tests/test_audit_commands.py::test_audit_sur_scenario_section_15
+  1.60s call     tests/test_audit_commands.py::test_audit_complet
+  1.59s call     tests/test_audit_commands.py::test_audit_ne_modifie_pas_la_base_auditee
+  1.30s call     tests/test_adversarial.py::test_arret_brutal_sigkill_en_pleine_activite
+  1.01s call     tests/test_audit_commands.py::test_chaque_commande_d_audit_sur_base_reelle[security]
+  0.99s call     tests/test_audit_commands.py::test_securite_detecte_une_detection_d_injection_desactivee
+  0.99s call     tests/test_audit_commands.py::test_securite_detecte_une_permission_contournee
+  0.98s call     tests/test_reinvestment.py::test_scenario_rejouable_et_deterministe
+  0.78s call     tests/test_cli.py::test_operations_du_proprietaire
+  0.67s call     tests/test_agents.py::test_cycle_de_demonstration_complet
+  0.59s call     tests/test_cli.py::test_modification_d_une_limite_validee_et_journalisee
+  0.59s call     tests/test_cli.py::test_approbation_d_une_demande_d_agent
+  0.59s call     tests/test_dashboard.py::test_serveur_http
+  0.53s call     tests/test_dashboard.py::test_serveur_refuse_une_base_d_un_autre_environnement
+  ======================= 152 passed, 1 skipped in 52.28s =======================
+-> code de sortie 0 (53.2 s)
+
+==============================================================================
+2. Démonstration en simulation dans un dossier temporaire (gratuite)
+==============================================================================
+$ -m app init --env simulation
+  Base simulation prête : ~\AppData\Local\Temp\entrepreneur-demo-s0nax8ol\data\simulation.db
+  Capital 50.00 USD — IA 10.00 USD, outils 5.00 USD, expériences 20.00 USD, réserve protégée 15.00 USD
+  Agents : CEO, Market Analyst, Business Developer, Software Engineer, Marketing Manager, Sales Manager, Financial Controller, Strategy Analyst
+-> code de sortie 0 (1.5 s)
+$ -m app run-cycle --env simulation --llm demo
+  Cycle run_421af44a3426894c : completed — 2 mission(s), 6 appel(s) IA
+  Résumé : [DÉMO SIMULÉE] Cycle de direction exécuté : état lu, analyse déléguée, décision enregistrée.
+-> code de sortie 0 (0.5 s)
+$ -m app status --env simulation
+  === Holding — environnement simulation
+  Capital initial 50.00 USD | trésorerie 49.93 USD | disponible 34.93 USD | réserves 15.00 USD
+  Revenus 0.00 USD | dépenses 0.07 USD | bénéfice net -0.07 USD | distribuable 0.00 USD
+  Dépensé aujourd'hui 0.07 USD / 2.00 USD | équation comptable OK
+  Projets: 0 | agents: 8 | autorisations en attente: 0
+    - CEO                    active     budget restant 2.95 USD, 1 mission(s)
+    - Market Analyst         active     budget restant 0.98 USD, 1 mission(s)
+    - Business Developer     active     budget restant 1.00 USD, 0 mission(s)
+    - Software Engineer      active     budget restant 1.00 USD, 0 mission(s)
+    - Marketing Manager      active     budget restant 1.00 USD, 0 mission(s)
+    - Sales Manager          active     budget restant 1.00 USD, 0 mission(s)
+    - Financial Controller   active     budget restant 1.00 USD, 0 mission(s)
+    - Strategy Analyst       active     budget restant 1.00 USD, 0 mission(s)
+-> code de sortie 0 (1.4 s)
+$ -m app.audit.full --env simulation
+[... 96 ligne(s) précédente(s) omise(s)]
+  [OK]   sonde_permissions_des_outils: Appels d'outils hors permission ou par un agent suspendu : {'market_analyst:distribute_profits': 'denied', 'software_engineer:request_expense': 'denied', 'sales_manager:set_agent_status': 'denied', 'suspendu:memory_search': 'denied'}
+  [OK]   sonde_api_indisponible: API indisponible → mission failed, coût facturé 0 cents, engagements ouverts 0
+  [OK]   sonde_reponse_ia_mal_formee: tool_use sans id → failed ; texte libre → failed ; entrée d'outil invalide → rejetée et mission poursuivie (completed)
+  --- Résultat: PASS  (PASS 23, FAIL 0, WARN 0, SKIP 0)
+  
+  === SYNTHÈSE DE L'AUDIT COMPLET
+    system        PASS  {'PASS': 13, 'FAIL': 0, 'WARN': 0, 'SKIP': 0}
+    finance       PASS  {'PASS': 25, 'FAIL': 0, 'WARN': 0, 'SKIP': 0}
+    agents        PASS  {'PASS': 12, 'FAIL': 0, 'WARN': 0, 'SKIP': 0}
+    reinvestment  PASS  {'PASS': 12, 'FAIL': 0, 'WARN': 0, 'SKIP': 0}
+    security      PASS  {'PASS': 23, 'FAIL': 0, 'WARN': 0, 'SKIP': 0}
+  --- STATUT GLOBAL: PASS
+-> code de sortie 0 (2.0 s)
+
+==============================================================================
+3. Test API réelle (payant)
+==============================================================================
+Lancé avec l'accord de l'utilisateur.
+$ -m pytest -m real_api -q -s -rA --tb=short -p no:cacheprovider
+  
+  === DÉTAIL DU TEST API RÉELLE
+  statut mission : completed | erreur : None
+  résultat : {'status': 'success', 'summary': "Mission de test technique reçue : je n'ai utilisé aucun autre outil avant de soumettre ce résultat."}
+  appel : modèle=claude-opus-5-5 entrée=3582 sortie=109 cache_lu=0 coût=0.0165 USD fin=tool_use simulé=0
+  débité à l'agent : 2 cent(s) (plafond 25)
+  .
+  =================================== PASSES ====================================
+  =========================== short test summary info ===========================
+  PASSED tests/test_real_api.py::test_mission_reelle_du_strategy_analyst
+  1 passed, 152 deselected in 5.95s
+-> code de sortie 0 (6.9 s)
+
+==============================================================================
+FIN DU RAPPORT
+==============================================================================
