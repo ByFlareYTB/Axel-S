@@ -472,3 +472,25 @@ def test_tarification_pire_cas_couvre_le_cout_reel():
     assert c2 == 1000 * 10 and "tarif inconnu" in note2
     mt = pricing.affordable_max_tokens(s, "claude-opus-5-5", 2000, 20 * 10_000, 0, 6000)
     assert pricing.worst_case_micro_usd(s, "claude-opus-5-5", 2000, mt, 0) <= 20 * 10_000
+
+
+@pytest.mark.parametrize("count_ok", [True, False], ids=["comptage_exact", "comptage_indisponible"])
+def test_plafond_du_test_reel_suffisant(make_ctx, count_ok):
+    """Le plafond du test payant doit permettre deux appels même au pire cas d'engagement
+    (sinon le test réel échouerait avant tout appel, sans rien vérifier)."""
+    from .test_real_api import REAL_TEST_CAP_CENTS
+
+    live = make_ctx("live")
+    client, log = fake_client([fake_message([SimpleNamespace(type="text", text="Reçu.")], stop="end_turn"),
+                               fake_message([submit_block()])])
+    if not count_ok:
+        def unavailable(**kw):
+            raise RuntimeError("count_tokens indisponible")
+        client.messages.count_tokens = unavailable
+    live.llm = AnthropicLLM(live.settings, client=client)
+    sa = agent_id(live, "strategy_analyst")
+    live.registry.reduce_budget(OWNER, sa, REAL_TEST_CAP_CENTS, "Plafond du test réel")
+    res = live.runtime.run_mission(sa, "Test technique : appelle submit_result.", requested_by=OWNER)
+    assert res["status"] == "completed", res
+    assert len(log) == 2 and all(k["max_tokens"] >= live.limits.min_max_tokens for k in log)
+    assert live.treasury.guard.agent_spent_cents(sa) <= REAL_TEST_CAP_CENTS

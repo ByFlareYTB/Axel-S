@@ -93,7 +93,7 @@ scriptée, un agent suspendu est refusé et un outil hors permission est refusé
 
 2026-12-04, base de simulation après un cycle de démonstration (CEO → délégation au Market Analyst,
 6 appels IA simulés) : **PASS — 12/12**. Base du scénario de la section 15 (9 agents dont une recrue) :
-PASS. Tests : `tests/test_agents.py` (29 fonctions, 36 cas avec la paramétrisation par rôle), tous réussis.
+PASS. Tests : `tests/test_agents.py` (30 fonctions, 38 cas avec les paramétrisations), tous réussis.
 
 ## Limites
 

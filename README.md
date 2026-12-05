@@ -63,7 +63,7 @@ python scripts/run_tests.py                         # suite de tests → audit/T
    ```
    Si Claude Code vous signale que sa propre connexion `/login` expire ou a expiré, refaites d'abord
    `/login` dans Claude Code avant de continuer.
-2. Vérifier : `RUN_REAL_API_TESTS=1 python -m pytest -m real_api -q` (une mission, coût plafonné à 5 cents,
+2. Vérifier : `RUN_REAL_API_TESTS=1 python -m pytest -m real_api -q` (une mission, coût attendu de quelques cents, plafonné à 25 cents,
    base `live` temporaire).
 3. Lancer un cycle réel : `python -m app init --env live` puis
    `python -m app run-cycle --env live --llm anthropic --objective "..."`.

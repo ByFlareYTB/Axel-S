@@ -9,7 +9,7 @@ Liste honnête de ce que le système **ne fait pas**, fait partiellement, ou n'a
   avec un client factice qui vérifie la forme des requêtes (réflexion adaptative, `effort`, bêta de repli
   serveur), la normalisation des réponses, le calcul des coûts et la chaîne complète en environnement
   `live` (engagement → appel → comptabilisation). Le test réel existe (`tests/test_real_api.py`, coût
-  plafonné à 5 cents) mais il est **ignoré** tant que `RUN_REAL_API_TESTS=1` et des identifiants ne sont
+  plafonné à 25 cents) mais il est **ignoré** tant que `RUN_REAL_API_TESTS=1` et des identifiants ne sont
   pas fournis.
 - Conséquence : la **qualité des décisions** de Claude dans ce rôle (pertinence des opportunités,
   respect des consignes en situation réelle, coût moyen d'un cycle) n'est pas mesurée.

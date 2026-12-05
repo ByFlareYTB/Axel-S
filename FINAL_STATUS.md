@@ -5,7 +5,7 @@ Date : 2026-12-04. Chiffres issus des exécutions réelles de `python scripts/ru
 (reproductibles ; voir [`README.md`](README.md)).
 
 **En une phrase** : la plomberie financière, multi-agents, de réinvestissement, de sécurité et d'audit
-est implémentée et testée (150 tests réussis, 13/13 étapes du scénario, audits sans échec) ; **le cerveau
+est implémentée et testée (152 tests réussis, 13/13 étapes du scénario, audits sans échec) ; **le cerveau
 réel (Claude via l'API) n'a jamais été appelé**, faute d'identifiants : toutes les exécutions vérifiées
 utilisent des réponses IA simulées.
 
@@ -31,7 +31,7 @@ utilisent des réponses IA simulées.
 
 | Vérification | Résultat |
 |---|---|
-| Suite pytest (`python scripts/run_tests.py`) | **150 réussis, 0 échec, 1 ignoré** (test API réelle payant) — détail : [`audit/TEST_RESULTS.md`](audit/TEST_RESULTS.md) |
+| Suite pytest (`python scripts/run_tests.py`) | **152 réussis, 0 échec, 1 ignoré** (test API réelle payant) — détail : [`audit/TEST_RESULTS.md`](audit/TEST_RESULTS.md) |
 | Scénario section 15 (`python -m app scenario`) | **PASS 13/13** — [`audit/SCENARIO_REINVESTISSEMENT.md`](audit/SCENARIO_REINVESTISSEMENT.md) |
 | Audit finance / agents / réinvestissement / sécurité | Base de démonstration : **PASS** 25/25, 12/12, 12/12, 23/23. Base du scénario : PASS 25/25, 12/12, 12/12 ; sécurité 22 PASS + 1 avertissement (`sauvegardes` : aucune sauvegarde de cette base) |
 | Audit système | PASS hors identifiants API : **SAUTÉ — EN ATTENTE DE CONFIGURATION** |
@@ -43,7 +43,8 @@ un chemin absolu était ré-enraciné dans l'espace de travail au lieu d'être r
 coupait la connexion sur une base d'un autre environnement ; le récupérateur HTTP suivait les
 redirections sans revalidation (SSRF) ; l'audit des sauvegardes confondait deux bases du même
 environnement ; l'audit de sécurité ne sondait pas le chemin réel des permissions d'outils ; la page Audit du tableau de
-bord affichait le dernier rapport de l'environnement même s'il portait sur une autre base. Aucun test n'a
+bord affichait le dernier rapport de l'environnement même s'il portait sur une autre base ; le plafond de 5 cents du test payant était trop bas pour
+l'engagement « pire cas » (la mission aurait été refusée avant tout appel) : porté à 25 cents. Aucun test n'a
 été supprimé ou affaibli pour obtenir un résultat positif.
 
 ## 3. Ce qui reste simulé
@@ -59,7 +60,7 @@ bord affichait le dernier rapport de l'environnement même s'il portait sur une 
   tokens, et le test `tests/test_real_api.py`. Mise en place :
   ```bash
   ant auth login        # ou : export ANTHROPIC_API_KEY=...
-  RUN_REAL_API_TESTS=1 python -m pytest -m real_api -q     # ≤ 5 cents
+  RUN_REAL_API_TESTS=1 python -m pytest -m real_api -q     # quelques cents, plafond 25 cents
   ```
   Si Claude Code signale que sa propre connexion `/login` expire, refaites `/login` d'abord.
 - Réglages : modèle `claude-opus-5-5` par défaut (`config/settings.json` ; un modèle moins cher donne plus
@@ -84,7 +85,7 @@ maintenir à jour.
 
 ## 7. Prochaines étapes
 
-1. Fournir des identifiants (`ant auth login`) et lancer le test réel (≤ 5 cents), puis un premier cycle
+1. Fournir des identifiants (`ant auth login`) et lancer le test réel (plafond 25 cents), puis un premier cycle
    `live` avec un objectif précis ; relire `owner approvals` et le tableau de bord.
 2. Mesurer le coût réel d'un cycle et ajuster modèle, `effort`, `max_tokens` et plafonds d'agents.
 3. Ancrer périodiquement l'empreinte de tête des chaînes hors de la machine (fichier signé, dépôt distant).
