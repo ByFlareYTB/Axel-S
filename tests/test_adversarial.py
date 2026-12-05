@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import os
-import signal
 import sqlite3
 import subprocess
 import sys
@@ -378,7 +377,7 @@ def test_arret_brutal_sigkill_en_pleine_activite(tmp_path, clock):
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     assert proc.stdout.readline().strip() == "ready"
     time.sleep(0.8)
-    os.kill(proc.pid, signal.SIGKILL)
+    proc.kill()  # SIGKILL sous Linux/macOS, TerminateProcess sous Windows : arrêt brutal
     proc.wait(timeout=30)
     ctx2 = build_context("test", db_path=path, clock=clock, workspace=tmp_path / "ws")
     transfers = ctx2.db.scalar("SELECT COUNT(*) FROM journal_entries WHERE kind='transfer'")
