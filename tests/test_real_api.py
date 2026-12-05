@@ -39,6 +39,16 @@ def test_mission_reelle_du_strategy_analyst(make_ctx):
         sa, "Test technique : sans utiliser d'autre outil, appelle immédiatement submit_result avec le statut "
             "success et un résumé d'une phrase confirmant que tu as bien reçu cette mission.",
         requested_by=OWNER, title="Test d'intégration API réelle")
+    # Détails affichés (pytest -s) pour le rapport : aucun secret, uniquement des métriques.
+    print("\n=== DÉTAIL DU TEST API RÉELLE")
+    print(f"statut mission : {res['status']} | erreur : {res.get('error')}")
+    print(f"résultat : {str(res.get('result'))[:400]}")
+    for row in live.db.all("SELECT model, input_tokens, output_tokens, cache_read_input_tokens, "
+                           "cost_micro_usd, stop_reason, simulated FROM api_usage ORDER BY created_at"):
+        print(f"appel : modèle={row['model']} entrée={row['input_tokens']} sortie={row['output_tokens']} "
+              f"cache_lu={row['cache_read_input_tokens']} coût={row['cost_micro_usd'] / 1e6:.4f} USD "
+              f"fin={row['stop_reason']} simulé={row['simulated']}")
+    print(f"débité à l'agent : {live.treasury.guard.agent_spent_cents(sa)} cent(s) (plafond {REAL_TEST_CAP_CENTS})")
     assert res["status"] == "completed", res
     u = live.db.one("SELECT * FROM api_usage")
     assert u["simulated"] == 0 and u["input_tokens"] > 0 and u["cost_micro_usd"] > 0

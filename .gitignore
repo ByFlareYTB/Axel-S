@@ -11,3 +11,4 @@ workspace/*
 audit/reports/*.json
 !audit/reports/.gitkeep
 .env
+rapport_pour_claude.txt

@@ -39,7 +39,11 @@ def api_credentials_status() -> tuple[bool, str]:
     """Détecte la présence d'identifiants Anthropic sans les afficher ni les utiliser."""
     if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"):
         return True, "variable d'environnement présente"
-    for p in (Path.home() / ".config" / "anthropic", Path.home() / ".anthropic"):
+    candidates = [Path.home() / ".config" / "anthropic", Path.home() / ".anthropic"]
+    for var, sub in (("ANTHROPIC_CONFIG_DIR", ""), ("APPDATA", "Anthropic")):  # Windows : %APPDATA%\Anthropic
+        if os.environ.get(var):
+            candidates.append(Path(os.environ[var]) / sub if sub else Path(os.environ[var]))
+    for p in candidates:
         if p.exists() and any(p.rglob("*")):
             return True, f"profil d'authentification local détecté ({p})"
     return False, "aucune clé (ANTHROPIC_API_KEY) ni profil `ant auth login` détecté"

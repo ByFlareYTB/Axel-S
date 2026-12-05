@@ -54,6 +54,18 @@ python -m app.audit.full --env simulation --with-tests
 python scripts/run_tests.py                         # suite de tests → audit/TEST_RESULTS.md
 ```
 
+## Vérifier sur votre machine et envoyer un rapport
+
+```bash
+python scripts/rapport_pc.py            # tests + démonstration (gratuits), puis question pour le test payant
+python scripts/rapport_pc.py --gratuit  # sans jamais lancer le test payant
+```
+
+Le script écrit `rapport_pour_claude.txt` (ignoré par git) : versions, résultats des tests, démonstration
+dans un dossier temporaire, audit complet et, si vous l'acceptez, le test API réelle (coût attendu 2 à
+5 cents, plafond 25 cents). Aucun secret n'y figure : la clé n'est jamais lue, les chaînes ressemblant à
+une clé sont masquées et votre dossier personnel est remplacé par `~`.
+
 ## Utiliser le vrai Claude (payant)
 
 1. Identifiants Anthropic (une seule fois, sur votre machine) :
