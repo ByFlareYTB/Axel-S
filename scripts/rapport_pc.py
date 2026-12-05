@@ -16,14 +16,17 @@ Les autres étapes sont gratuites et n'utilisent que des réponses IA simulées.
 from __future__ import annotations
 
 import argparse
+import collections
 import importlib.metadata as md
 import os
 import platform
+import queue
 import re
 import sqlite3
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -57,25 +60,58 @@ def child_env(**extra: str) -> dict:
     return env
 
 
+class Interrupted(Exception):
+    """Ctrl+C pendant une étape : on arrête et on écrit quand même le rapport partiel."""
+
+
 def run(cmd: list[str], *, timeout: int, tail: int, **extra_env: str) -> int:
+    """Exécute une commande en affichant sa sortie EN DIRECT ; garde les `tail` dernières lignes."""
     say(f"$ {' '.join(cmd[1:]) if cmd[0] == sys.executable else ' '.join(cmd)}")
     start = time.monotonic()
     try:
-        p = subprocess.run(cmd, cwd=ROOT, env=child_env(**extra_env), capture_output=True, text=True,
-                           encoding="utf-8", errors="replace", timeout=timeout)
-        code, out = p.returncode, (p.stdout or "") + (p.stderr or "")
-    except subprocess.TimeoutExpired as e:
-        code = -1
-        out = f"{e.stdout or ''}{e.stderr or ''}\n[DÉLAI DÉPASSÉ après {timeout} s]"
+        proc = subprocess.Popen(cmd, cwd=ROOT, env=child_env(**extra_env), stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", bufsize=1)
     except OSError as e:
-        code, out = -2, f"[IMPOSSIBLE DE LANCER LA COMMANDE] {e}"
-    lines = out.rstrip().splitlines()
-    if len(lines) > tail:
-        say(f"[... {len(lines) - tail} ligne(s) précédente(s) omise(s)]")
-        lines = lines[-tail:]
-    for line in lines:
-        say("  " + line)
+        say(f"  [IMPOSSIBLE DE LANCER LA COMMANDE] {e}")
+        return -2
+    lines: queue.Queue = queue.Queue()
+
+    def reader() -> None:
+        for line in proc.stdout:
+            lines.put(line.rstrip("\n"))
+        lines.put(None)
+
+    threading.Thread(target=reader, daemon=True).start()
+    kept: collections.deque = collections.deque(maxlen=tail)
+    total, ending = 0, None
+    try:
+        while True:
+            remaining = start + timeout - time.monotonic()
+            if remaining <= 0:
+                proc.kill()
+                ending = f"[DÉLAI DÉPASSÉ après {timeout} s : commande arrêtée]"
+                break
+            try:
+                line = lines.get(timeout=min(remaining, 1.0))
+            except queue.Empty:
+                continue
+            if line is None:
+                break
+            print("  " + line, flush=True)
+            kept.append(line)
+            total += 1
+    except KeyboardInterrupt:
+        proc.kill()
+        ending = "[INTERROMPU PAR L'UTILISATEUR (Ctrl+C)]"
+    code = proc.wait()
+    if total > len(kept):
+        LINES.append(f"[... {total - len(kept)} ligne(s) précédente(s) omise(s)]")
+    LINES.extend("  " + line for line in kept)
+    if ending:
+        say(ending)
     say(f"-> code de sortie {code} ({time.monotonic() - start:.1f} s)")
+    if ending and "INTERROMPU" in ending:
+        raise Interrupted
     return code
 
 
@@ -102,6 +138,14 @@ def credentials() -> tuple[bool, str]:
     except Exception as e:  # noqa: BLE001
         return False, f"détection impossible ({type(e).__name__})"
     return (True, "profil de connexion `ant auth login` détecté") if ok else (False, "aucun identifiant détecté")
+
+
+def key_hint() -> str:
+    if os.environ.get("MSYSTEM"):  # Git Bash (MINGW64)
+        return 'export ANTHROPIC_API_KEY="sk-ant-..."   (Git Bash)'
+    if os.name == "nt":
+        return '$env:ANTHROPIC_API_KEY = "sk-ant-..."   (PowerShell)  ou  set ANTHROPIC_API_KEY=sk-ant-...  (cmd)'
+    return 'export ANTHROPIC_API_KEY="sk-ant-..."'
 
 
 def ask_paid(args) -> bool:
@@ -151,34 +195,48 @@ def main(argv: list[str] | None = None) -> int:
     has_creds, how = credentials()
     say(f"Identifiants Anthropic : {'OUI' if has_creds else 'NON'} — {how}")
 
-    section("1. Suite de tests complète (gratuite : réponses IA simulées)")
-    run([py, "-m", "pytest", "-q", "-rfE", "--tb=short", "-p", "no:cacheprovider"], timeout=1200, tail=80)
-
-    section("2. Démonstration en simulation dans un dossier temporaire (gratuite)")
-    with tempfile.TemporaryDirectory(prefix="entrepreneur-demo-") as tmp:
-        env = {"ENTREPRENEUR_DATA_DIR": str(Path(tmp) / "data"), "ENTREPRENEUR_WORKSPACE_DIR": str(Path(tmp) / "ws")}
-        run([py, "-m", "app", "init", "--env", "simulation"], timeout=120, tail=10, **env)
-        run([py, "-m", "app", "run-cycle", "--env", "simulation", "--llm", "demo"], timeout=300, tail=10, **env)
-        run([py, "-m", "app", "status", "--env", "simulation"], timeout=120, tail=20, **env)
-        run([py, "-m", "app.audit.full", "--env", "simulation"], timeout=600, tail=10, **env)
-
-    section("3. Test API réelle (payant)")
-    if not has_creds:
-        say("NON LANCÉ : aucun identifiant détecté. Faites `ant auth login` ou définissez ANTHROPIC_API_KEY")
-        say("dans ce terminal, puis relancez ce script.")
-    elif ask_paid(args):
-        say("Lancé avec l'accord de l'utilisateur.")
-        run([py, "-m", "pytest", "-m", "real_api", "-q", "-s", "-rA", "--tb=short", "-p", "no:cacheprovider"],
-            timeout=600, tail=150, RUN_REAL_API_TESTS="1")
-    else:
-        say("NON LANCÉ : refusé ou option --gratuit.")
-
-    section("FIN DU RAPPORT")
-    OUT.write_text(redact("\n".join(LINES)) + "\n", encoding="utf-8")
+    if not has_creds and not args.gratuit:
+        print()
+        print("Aucune clé détectée : le test payant sera sauté. Pour le faire, arrêtez (Ctrl+C), tapez")
+        print(f"    {key_hint()}")
+        print("dans CE terminal, puis relancez le script.")
     print()
-    print(f"Rapport écrit : {OUT}")
-    print("Ouvrez-le, vérifiez qu'il ne contient rien de privé, puis copiez-collez son contenu")
-    print("(ou joignez le fichier) dans la conversation avec Claude.")
+    print("Les tests peuvent prendre plusieurs minutes (beaucoup plus longtemps sous Windows qu'ailleurs) :")
+    print("la progression s'affiche ci-dessous. Ctrl+C arrête et enregistre un rapport partiel.")
+
+    try:
+        section("1. Suite de tests complète (gratuite : réponses IA simulées)")
+        run([py, "-m", "pytest", "-v", "-rfE", "--tb=short", "-p", "no:cacheprovider", "--durations=15",
+             "-o", "faulthandler_timeout=180"], timeout=2400, tail=300)
+
+        section("2. Démonstration en simulation dans un dossier temporaire (gratuite)")
+        with tempfile.TemporaryDirectory(prefix="entrepreneur-demo-", ignore_cleanup_errors=True) as tmp:
+            env = {"ENTREPRENEUR_DATA_DIR": str(Path(tmp) / "data"),
+                   "ENTREPRENEUR_WORKSPACE_DIR": str(Path(tmp) / "ws")}
+            run([py, "-m", "app", "init", "--env", "simulation"], timeout=300, tail=10, **env)
+            run([py, "-m", "app", "run-cycle", "--env", "simulation", "--llm", "demo"], timeout=600, tail=10, **env)
+            run([py, "-m", "app", "status", "--env", "simulation"], timeout=300, tail=20, **env)
+            run([py, "-m", "app.audit.full", "--env", "simulation"], timeout=1200, tail=12, **env)
+
+        section("3. Test API réelle (payant)")
+        if not has_creds:
+            say("NON LANCÉ : aucun identifiant détecté. Tapez dans ce terminal, puis relancez le script :")
+            say(f"    {key_hint()}")
+        elif ask_paid(args):
+            say("Lancé avec l'accord de l'utilisateur.")
+            run([py, "-m", "pytest", "-m", "real_api", "-q", "-s", "-rA", "--tb=short", "-p", "no:cacheprovider"],
+                timeout=600, tail=150, RUN_REAL_API_TESTS="1")
+        else:
+            say("NON LANCÉ : refusé ou option --gratuit.")
+        section("FIN DU RAPPORT")
+    except Interrupted:
+        section("RAPPORT PARTIEL : interrompu par l'utilisateur")
+    finally:
+        OUT.write_text(redact("\n".join(LINES)) + "\n", encoding="utf-8")
+        print()
+        print(f"Rapport écrit : {OUT}")
+        print("Ouvrez-le, vérifiez qu'il ne contient rien de privé, puis copiez-collez son contenu")
+        print("(ou joignez le fichier) dans la conversation avec Claude.")
     return 0
 
 

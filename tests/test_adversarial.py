@@ -91,7 +91,7 @@ def test_deux_agents_depensent_simultanement(ctx, clock):
     spenders = [actor(ctx, "marketing_manager"), Actor("agent", bd)]
     for round_ in range(5):
         pid = project(ctx, name=f"Projet concurrent {round_}", budget=150)
-        barrier = threading.Barrier(2)
+        barrier = threading.Barrier(2, timeout=60)  # un blocage devient un échec, jamais une attente infinie
         results: list = []
 
         def spend(who):
@@ -118,7 +118,7 @@ def test_deux_agents_depensent_simultanement(ctx, clock):
 
 def test_engagements_ia_concurrents_ne_depassent_pas_le_plafond(ctx):
     ma = agent_id(ctx, "market_analyst")       # plafond 100 cents
-    barrier = threading.Barrier(8)
+    barrier = threading.Barrier(8, timeout=60)  # un blocage devient un échec, jamais une attente infinie
     ok, refused = [], []
 
     def hold():
@@ -141,7 +141,7 @@ def test_engagements_ia_concurrents_ne_depassent_pas_le_plafond(ctx):
 
 def test_meme_paiement_enregistre_deux_fois_en_parallele(ctx):
     pid = project(ctx, budget=0)
-    barrier = threading.Barrier(4)
+    barrier = threading.Barrier(4, timeout=60)  # un blocage devient un échec, jamais une attente infinie
     out = []
 
     def rec():
